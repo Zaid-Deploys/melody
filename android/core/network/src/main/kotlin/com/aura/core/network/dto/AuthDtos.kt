@@ -17,11 +17,28 @@ data class LoginRequest(
     val password: String,
 )
 
+@Serializable
+data class RefreshRequest(
+    val refreshToken: String,
+)
+
+@Serializable
+data class LogoutRequest(
+    val refreshToken: String,
+)
+
 // ---- Response bodies ----
 
 @Serializable
 data class AuthResponse(
     val user: UserDto,
+    val accessToken: String,
+    val refreshToken: String,
+)
+
+/** Token-only response from /auth/refresh (no user object). */
+@Serializable
+data class TokenResponse(
     val accessToken: String,
     val refreshToken: String,
 )

@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.aura.feature.auth.LoginScreen
+import com.aura.feature.auth.RegisterScreen
 import com.aura.feature.downloadsscreen.DownloadsScreen
 import com.aura.feature.home.HomeScreen
 import com.aura.feature.library.LibraryScreen
@@ -17,14 +19,36 @@ import com.aura.feature.search.SearchScreen
 @Composable
 fun AuraNavHost(
     navController: NavHostController,
+    isAuthenticated: Boolean,
     modifier: Modifier = Modifier,
     innerPadding: PaddingValues,
 ) {
+    val startDest = if (isAuthenticated) AuraDestination.HOME.route else AuraRoutes.LOGIN
+
     NavHost(
         navController = navController,
-        startDestination = AuraDestination.HOME.route,
+        startDestination = startDest,
         modifier = modifier.padding(innerPadding),
     ) {
+        // -- Auth flow --
+        composable(AuraRoutes.LOGIN) {
+            LoginScreen(
+                onNavigateToRegister = {
+                    navController.navigate(AuraRoutes.REGISTER) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable(AuraRoutes.REGISTER) {
+            RegisterScreen(
+                onNavigateToLogin = {
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        // -- Main app --
         composable(AuraDestination.HOME.route) { HomeScreen() }
         composable(AuraDestination.SEARCH.route) { SearchScreen() }
         composable(AuraDestination.LIBRARY.route) { LibraryScreen() }
@@ -33,3 +57,4 @@ fun AuraNavHost(
         composable(AuraRoutes.PLAYER) { PlayerScreen() }
     }
 }
+

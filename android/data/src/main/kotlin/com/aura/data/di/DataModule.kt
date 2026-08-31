@@ -1,6 +1,10 @@
 package com.aura.data.di
 
+import com.aura.core.network.AuraTokenProvider
+import com.aura.core.network.AuraTokenStore
+import com.aura.data.repository.AuthRepositoryImpl
 import com.aura.data.repository.SongRepositoryImpl
+import com.aura.domain.repository.AuthRepository
 import com.aura.domain.repository.SongRepository
 import dagger.Binds
 import dagger.Module
@@ -18,4 +22,11 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindSongRepository(impl: SongRepositoryImpl): SongRepository
+
+    @Binds
+    abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
+
+    /** AuraTokenStore implements AuraTokenProvider — interceptor gets real tokens now. */
+    @Binds
+    abstract fun bindTokenProvider(impl: AuraTokenStore): AuraTokenProvider
 }

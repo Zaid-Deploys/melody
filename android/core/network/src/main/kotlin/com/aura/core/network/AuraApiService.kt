@@ -3,9 +3,12 @@ package com.aura.core.network
 import com.aura.core.network.dto.ApiResponse
 import com.aura.core.network.dto.AuthResponse
 import com.aura.core.network.dto.LoginRequest
+import com.aura.core.network.dto.LogoutRequest
+import com.aura.core.network.dto.RefreshRequest
 import com.aura.core.network.dto.RegisterRequest
 import com.aura.core.network.dto.SongDto
 import com.aura.core.network.dto.SongsListResponse
+import com.aura.core.network.dto.TokenResponse
 import com.aura.core.network.dto.UserDto
 import kotlinx.serialization.Serializable
 import retrofit2.http.Body
@@ -29,13 +32,19 @@ import retrofit2.http.Query
  */
 interface AuraApiService {
 
-    // ---- Auth (Phase 4 server-side, wiring here in Phase 7) ----
+    // ---- Auth (Section G) ----
 
     @POST("api/v1/auth/register")
     suspend fun register(@Body body: RegisterRequest): ApiResponse<AuthResponse>
 
     @POST("api/v1/auth/login")
     suspend fun login(@Body body: LoginRequest): ApiResponse<AuthResponse>
+
+    @POST("api/v1/auth/refresh")
+    suspend fun refreshToken(@Body body: RefreshRequest): ApiResponse<TokenResponse>
+
+    @POST("api/v1/auth/logout")
+    suspend fun logout(@Body body: LogoutRequest)
 
     // ---- Users ----
 

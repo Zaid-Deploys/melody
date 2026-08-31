@@ -20,4 +20,6 @@ java {
 
 dependencies {
     implementation(kotlin("stdlib"))
+    // Flow is used by repository interfaces (e.g. AuthRepository.authState)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
 }

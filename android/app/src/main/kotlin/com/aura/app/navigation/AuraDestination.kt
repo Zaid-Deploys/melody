@@ -24,4 +24,6 @@ enum class AuraDestination(val route: String, val label: String, val icon: Image
 /** Routes that exist but aren't part of the bottom nav. */
 object AuraRoutes {
     const val PLAYER = "player"
+    const val LOGIN = "auth/login"
+    const val REGISTER = "auth/register"
 }
