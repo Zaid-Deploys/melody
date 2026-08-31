@@ -1,0 +1,32 @@
+# === IDE ===
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# === Android ===
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/core/*/build/
+android/domain/build/
+android/data/build/
+android/player/build/
+android/downloads/build/
+android/feature/*/build/
+android/local.properties
+android/captures/
+android/.externalNativeBuild/
+android/.cxx/
+
+# === Server ===
+server/node_modules/
+server/dist/
+server/.env
+server/local-music-storage/
+server/*.log
+
+# === OS ===
+.DS_Store
+Thumbs.db
