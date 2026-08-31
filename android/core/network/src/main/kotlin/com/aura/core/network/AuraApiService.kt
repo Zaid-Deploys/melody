@@ -1,0 +1,99 @@
+package com.aura.core.network
+
+import com.aura.core.network.dto.ApiResponse
+import com.aura.core.network.dto.AuthResponse
+import com.aura.core.network.dto.LoginRequest
+import com.aura.core.network.dto.RegisterRequest
+import com.aura.core.network.dto.SongDto
+import com.aura.core.network.dto.SongsListResponse
+import com.aura.core.network.dto.UserDto
+import kotlinx.serialization.Serializable
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.PATCH
+import retrofit2.http.POST
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+/**
+ * Retrofit interface for the AURA Server API (Section F of the architecture
+ * doc). Every endpoint here maps 1:1 to a server route — the `data` layer
+ * calls these and maps the DTOs to domain models.
+ *
+ * All data endpoints return the server's standard envelope:
+ *   { "data": { ... } }
+ *
+ * Auth endpoints return:
+ *   { "data": { "user": {...}, "accessToken": "...", "refreshToken": "..." } }
+ */
+interface AuraApiService {
+
+    // ---- Auth (Phase 4 server-side, wiring here in Phase 7) ----
+
+    @POST("api/v1/auth/register")
+    suspend fun register(@Body body: RegisterRequest): ApiResponse<AuthResponse>
+
+    @POST("api/v1/auth/login")
+    suspend fun login(@Body body: LoginRequest): ApiResponse<AuthResponse>
+
+    // ---- Users ----
+
+    @GET("api/v1/users/me")
+    suspend fun getMe(): ApiResponse<UserDto>
+
+    // ---- Songs ----
+
+    @GET("api/v1/songs")
+    suspend fun getSongs(
+        @Query("cursor") cursor: String? = null,
+        @Query("limit") limit: Int? = null,
+        @Query("genre") genre: String? = null,
+        @Query("language") language: String? = null,
+    ): ApiResponse<SongsListResponse>
+
+    @GET("api/v1/songs/{id}")
+    suspend fun getSong(@Path("id") id: String): ApiResponse<SongDto>
+
+    // ---- Artists ----
+
+    @GET("api/v1/artists")
+    suspend fun getArtists(): ApiResponse<ArtistsListResponse>
+
+    @GET("api/v1/artists/{id}")
+    suspend fun getArtist(@Path("id") id: String): ApiResponse<ArtistDto>
+
+    // ---- Albums ----
+
+    @GET("api/v1/albums")
+    suspend fun getAlbums(): ApiResponse<AlbumsListResponse>
+
+    @GET("api/v1/albums/{id}")
+    suspend fun getAlbum(@Path("id") id: String): ApiResponse<AlbumDto>
+}
+
+// Inline DTOs for artists/albums that are simple enough to not need their own file.
+
+@kotlinx.serialization.Serializable
+data class ArtistDto(
+    val id: String,
+    val name: String,
+    val imageKey: String? = null,
+    val createdAt: String? = null,
+)
+
+@kotlinx.serialization.Serializable
+data class AlbumDto(
+    val id: String,
+    val title: String,
+    val artistId: String,
+    val artworkKey: String? = null,
+    val releaseYear: Int? = null,
+    val createdAt: String? = null,
+)
+
+@kotlinx.serialization.Serializable
+data class ArtistsListResponse(val artists: List<ArtistDto>)
+
+@kotlinx.serialization.Serializable
+data class AlbumsListResponse(val albums: List<AlbumDto>)
