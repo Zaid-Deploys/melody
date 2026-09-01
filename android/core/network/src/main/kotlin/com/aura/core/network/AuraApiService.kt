@@ -64,6 +64,9 @@ interface AuraApiService {
     @GET("api/v1/songs/{id}")
     suspend fun getSong(@Path("id") id: String): ApiResponse<SongDto>
 
+    @GET("api/v1/songs/{id}/stream-url")
+    suspend fun getStreamUrl(@Path("id") id: String): ApiResponse<StreamUrlResponse>
+
     // ---- Artists ----
 
     @GET("api/v1/artists")
@@ -82,6 +85,9 @@ interface AuraApiService {
 }
 
 // Inline DTOs for artists/albums that are simple enough to not need their own file.
+
+@kotlinx.serialization.Serializable
+data class StreamUrlResponse(val streamUrl: String)
 
 @kotlinx.serialization.Serializable
 data class ArtistDto(
@@ -106,3 +112,4 @@ data class ArtistsListResponse(val artists: List<ArtistDto>)
 
 @kotlinx.serialization.Serializable
 data class AlbumsListResponse(val albums: List<AlbumDto>)
+

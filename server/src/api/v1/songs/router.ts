@@ -7,6 +7,8 @@ import { authGuard } from '../../../middleware/auth.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ApiError } from '../../../middleware/errorHandler.js';
 import { sendOk } from '../../../utils/respond.js';
+import { getStorageProvider } from '../../../storage/index.js';
+import { LocalStorageProvider } from '../../../storage/LocalStorageProvider.js';
 
 export const songsRouter = Router();
 
@@ -87,3 +89,67 @@ songsRouter.get(
     sendOk(res, song);
   }),
 );
+
+/**
+ * Returns JSON { data: { streamUrl: string } } with a playable URL for the client.
+ */
+songsRouter.get(
+  '/:id/stream-url',
+  asyncHandler(async (req, res) => {
+    const [song] = await db.select().from(songs).where(eq(songs.id, req.params.id!));
+    if (!song) throw new ApiError(404, 'Song not found', 'NOT_FOUND');
+
+    const storage = getStorageProvider();
+    const rawUrl = await storage.getStreamUrl(song.fileKey);
+
+    // If presigned URL from AWS (http/https), return it directly.
+    if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+      sendOk(res, { streamUrl: rawUrl });
+      return;
+    }
+
+    // For local storage, construct full stream endpoint URL pointing back to /api/v1/songs/:id/stream
+    const host = req.get('host') || 'localhost:4000';
+    const protocol = req.protocol || 'http';
+    const streamUrl = `${protocol}://${host}/api/v1/songs/${song.id}/stream`;
+    sendOk(res, { streamUrl });
+  }),
+);
+
+/**
+ * Audio streaming endpoint (Section H of architecture doc).
+ * On AWS S3: redirects (302) to S3 presigned URL.
+ * On Local storage: streams audio directly using Express res.sendFile with HTTP 206 Range support.
+ */
+songsRouter.get(
+  '/:id/stream',
+  asyncHandler(async (req, res, next) => {
+    const [song] = await db.select().from(songs).where(eq(songs.id, req.params.id!));
+    if (!song) throw new ApiError(404, 'Song not found', 'NOT_FOUND');
+
+    const storage = getStorageProvider();
+    const rawUrl = await storage.getStreamUrl(song.fileKey);
+
+    if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+      res.redirect(302, rawUrl);
+      return;
+    }
+
+    if (storage instanceof LocalStorageProvider) {
+      try {
+        const filePath = (storage as any).resolvePath(song.fileKey);
+        res.sendFile(filePath, (err) => {
+          if (err && !res.headersSent) {
+            next(new ApiError(404, 'Audio file not found on disk', 'FILE_NOT_FOUND'));
+          }
+        });
+        return;
+      } catch {
+        throw new ApiError(404, 'Audio file key invalid or missing', 'FILE_NOT_FOUND');
+      }
+    }
+
+    res.redirect(302, rawUrl);
+  }),
+);
+

@@ -17,13 +17,20 @@ declare global {
  * nothing protected trusts a client-supplied user ID.
  */
 export function authGuard(req: Request, _res: Response, next: NextFunction): void {
+  let token: string | undefined;
+
   const header = req.headers.authorization;
-  if (!header?.startsWith('Bearer ')) {
-    next(new ApiError(401, 'Missing or malformed Authorization header', 'UNAUTHORIZED'));
+  if (header?.startsWith('Bearer ')) {
+    token = header.slice('Bearer '.length);
+  } else if (typeof req.query.token === 'string' && req.query.token.length > 0) {
+    token = req.query.token;
+  }
+
+  if (!token) {
+    next(new ApiError(401, 'Missing or malformed Authorization header or token param', 'UNAUTHORIZED'));
     return;
   }
 
-  const token = header.slice('Bearer '.length);
   try {
     const payload = verifyAccessToken(token);
     req.user = { id: payload.sub, role: payload.role };

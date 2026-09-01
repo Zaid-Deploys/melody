@@ -38,8 +38,11 @@ class SongRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getStreamUrl(id: String): Result<String> {
-        // Stream URL endpoint doesn't exist server-side yet (Phase 9).
-        // Return a placeholder error until then.
-        return Result.failure(UnsupportedOperationException("Streaming not implemented yet (Phase 9)"))
+        return try {
+            val response = api.getStreamUrl(id)
+            Result.success(response.data.streamUrl)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 }
