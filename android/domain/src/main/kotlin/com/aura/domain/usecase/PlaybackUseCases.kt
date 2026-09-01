@@ -1,28 +1,33 @@
 package com.aura.domain.usecase
 
 import com.aura.domain.model.Song
+import com.aura.domain.repository.DownloadRepository
 import com.aura.domain.repository.SongRepository
 
 /**
- * Use cases consumed by PlayerViewModel. Wrapping SongRepository calls here
+ * Use cases consumed by PlayerViewModel. Wrapping repository calls here
  * keeps the ViewModel lean and the domain layer the single source of
- * repository-interaction logic.
+ * resolution logic.
  *
- * Both use cases are deliberately thin wrappers — their value is the
- * inversion of dependency (ViewModel depends on use case, not on the
- * concrete repository implementation that lives in `data/`).
- *
- * Note: the `domain` module is pure Kotlin (no Android/Hilt dependencies).
- * Hilt injects these use cases at the feature layer because `feature:playerscreen`
- * depends on both `domain` and the Hilt-enabled `data` module (via the app graph).
+ * Section I of architecture spec — Playback resolution order:
+ * 1. Room says DOWNLOADED and file exists on disk -> play local file
+ * 2. Else, network available                        -> stream from server
+ * 3. Else                                            -> failure
  */
 class GetStreamUrlUseCase(
     private val songRepository: SongRepository,
+    private val downloadRepository: DownloadRepository,
 ) {
-    /** Returns a playable URL for [songId], or a failure if streaming isn't
-     *  available (e.g. server unreachable, Phase 9 endpoint not yet live). */
-    suspend operator fun invoke(songId: String): Result<String> =
-        songRepository.getStreamUrl(songId)
+    suspend operator fun invoke(songId: String): Result<String> {
+        val localPath = downloadRepository.getLocalPath(songId)
+        if (!localPath.isNullOrEmpty()) {
+            val file = java.io.File(localPath)
+            if (file.exists()) {
+                return Result.success("file://$localPath")
+            }
+        }
+        return songRepository.getStreamUrl(songId)
+    }
 }
 
 class GetSongUseCase(

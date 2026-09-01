@@ -85,15 +85,66 @@ interface AuraApiService {
 
     @GET("api/v1/albums/{id}")
     suspend fun getAlbum(@Path("id") id: String): ApiResponse<AlbumDto>
+
+    // ---- Likes ----
+
+    @GET("api/v1/likes")
+    suspend fun getLikedSongs(): ApiResponse<SongsListResponse>
+
+    @POST("api/v1/likes/{songId}")
+    suspend fun likeSong(@Path("songId") songId: String): ApiResponse<LikeActionResponse>
+
+    @DELETE("api/v1/likes/{songId}")
+    suspend fun unlikeSong(@Path("songId") songId: String): ApiResponse<LikeActionResponse>
+
+    // ---- Playlists ----
+
+    @GET("api/v1/playlists")
+    suspend fun getPlaylists(): ApiResponse<PlaylistsResponse>
+
+    @POST("api/v1/playlists")
+    suspend fun createPlaylist(@Body request: CreatePlaylistRequest): ApiResponse<PlaylistDto>
+
+    @GET("api/v1/playlists/{id}")
+    suspend fun getPlaylistDetails(@Path("id") id: String): ApiResponse<PlaylistDetailsResponse>
 }
 
-// Inline DTOs for artists/albums that are simple enough to not need their own file.
+// Inline DTOs for artists/albums/likes/playlists that are simple enough to not need their own file.
 
 @kotlinx.serialization.Serializable
 data class StreamUrlResponse(val streamUrl: String)
 
 @kotlinx.serialization.Serializable
 data class DownloadUrlResponse(val downloadUrl: String)
+
+@kotlinx.serialization.Serializable
+data class LikeActionResponse(val liked: Boolean)
+
+@kotlinx.serialization.Serializable
+data class PlaylistDto(
+    val id: String,
+    val ownerUserId: String,
+    val title: String,
+    val description: String? = null,
+    val isPublic: Boolean = false,
+    val createdAt: String? = null,
+)
+
+@kotlinx.serialization.Serializable
+data class PlaylistsResponse(val playlists: List<PlaylistDto>)
+
+@kotlinx.serialization.Serializable
+data class CreatePlaylistRequest(
+    val title: String,
+    val description: String? = null,
+    val isPublic: Boolean = false,
+)
+
+@kotlinx.serialization.Serializable
+data class PlaylistDetailsResponse(
+    val playlist: PlaylistDto,
+    val songs: List<SongDto>,
+)
 
 @kotlinx.serialization.Serializable
 data class ArtistDto(
@@ -118,4 +169,5 @@ data class ArtistsListResponse(val artists: List<ArtistDto>)
 
 @kotlinx.serialization.Serializable
 data class AlbumsListResponse(val albums: List<AlbumDto>)
+
 

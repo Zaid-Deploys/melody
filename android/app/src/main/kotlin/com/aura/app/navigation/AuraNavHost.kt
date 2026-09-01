@@ -62,7 +62,15 @@ fun AuraNavHost(
             )
         }
         composable(AuraDestination.SEARCH.route) { SearchScreen() }
-        composable(AuraDestination.LIBRARY.route) { LibraryScreen() }
+        composable(AuraDestination.LIBRARY.route) {
+            LibraryScreen(
+                onSongClick = { songId ->
+                    navController.navigate("${AuraRoutes.PLAYER}/$songId") {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
         composable(AuraDestination.DOWNLOADS.route) {
             DownloadsScreen(
                 onSongClick = { songId ->

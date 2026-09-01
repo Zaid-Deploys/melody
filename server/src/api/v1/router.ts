@@ -5,6 +5,9 @@ import { songsRouter } from './songs/router.js';
 import { artistsRouter } from './artists/router.js';
 import { albumsRouter } from './albums/router.js';
 import { adminRouter } from './admin/router.js';
+import { likesRouter } from './likes/router.js';
+import { historyRouter } from './history/router.js';
+import { playlistsRouter } from './playlists/router.js';
 
 /**
  * Every versioned route mounts here, not directly on the app. app.ts only
@@ -18,6 +21,7 @@ v1Router.use('/songs', songsRouter);
 v1Router.use('/artists', artistsRouter);
 v1Router.use('/albums', albumsRouter);
 v1Router.use('/admin', adminRouter);
+v1Router.use('/likes', likesRouter);
+v1Router.use('/history', historyRouter);
+v1Router.use('/playlists', playlistsRouter);
 
-// v1Router.use('/playlists', playlistsRouter); // Phase 12
-// v1Router.use('/search', searchRouter);   // Phase 14
