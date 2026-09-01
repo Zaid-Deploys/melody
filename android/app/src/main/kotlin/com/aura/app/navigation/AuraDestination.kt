@@ -26,4 +26,5 @@ object AuraRoutes {
     const val PLAYER = "player"
     const val LOGIN = "auth/login"
     const val REGISTER = "auth/register"
+    const val ADMIN = "admin"
 }

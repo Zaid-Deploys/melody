@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.aura.feature.admin.AdminScreen
 import com.aura.feature.auth.LoginScreen
 import com.aura.feature.auth.RegisterScreen
 import com.aura.feature.downloadsscreen.DownloadsScreen
@@ -53,8 +54,6 @@ fun AuraNavHost(
         composable(AuraDestination.HOME.route) {
             HomeScreen(
                 onSongClick = { songId ->
-                    // Navigate to PlayerScreen; PlayerViewModel.play() is called
-                    // from within PlayerScreen on arrival with the song id.
                     navController.navigate("${AuraRoutes.PLAYER}/$songId") {
                         launchSingleTop = true
                     }
@@ -81,6 +80,7 @@ fun AuraNavHost(
             )
         }
         composable(AuraDestination.PROFILE.route) { ProfileScreen() }
+        composable(AuraRoutes.ADMIN) { AdminScreen() }
         composable("${AuraRoutes.PLAYER}/{songId}") { backStackEntry ->
             val songId = backStackEntry.arguments?.getString("songId")
             PlayerScreen(songId = songId)
