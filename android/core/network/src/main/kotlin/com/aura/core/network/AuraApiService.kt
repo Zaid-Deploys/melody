@@ -11,11 +11,15 @@ import com.aura.core.network.dto.SongsListResponse
 import com.aura.core.network.dto.TokenResponse
 import com.aura.core.network.dto.UserDto
 import kotlinx.serialization.Serializable
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -107,9 +111,33 @@ interface AuraApiService {
 
     @GET("api/v1/playlists/{id}")
     suspend fun getPlaylistDetails(@Path("id") id: String): ApiResponse<PlaylistDetailsResponse>
+
+    // ---- Admin ----
+
+    @GET("api/v1/admin/stats")
+    suspend fun getAdminStats(): ApiResponse<AdminStatsResponse>
+
+    @Multipart
+    @POST("api/v1/admin/songs")
+    suspend fun uploadSong(
+        @Part("title") title: RequestBody,
+        @Part("artistId") artistId: RequestBody,
+        @Part("genre") genre: RequestBody?,
+        @Part("language") language: RequestBody?,
+        @Part audio: MultipartBody.Part,
+    ): ApiResponse<SongDto>
 }
 
 // Inline DTOs for artists/albums/likes/playlists that are simple enough to not need their own file.
+
+@kotlinx.serialization.Serializable
+data class AdminStatsResponse(
+    val totalSongs: Int,
+    val totalArtists: Int,
+    val totalAlbums: Int,
+    val totalUsers: Int,
+    val totalStorageBytes: Long,
+)
 
 @kotlinx.serialization.Serializable
 data class StreamUrlResponse(val streamUrl: String)

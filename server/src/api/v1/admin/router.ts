@@ -31,6 +31,32 @@ async function assertStillAdmin(userId: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
+// System Statistics
+// ---------------------------------------------------------------------------
+
+adminRouter.get(
+  '/stats',
+  asyncHandler(async (req, res) => {
+    await assertStillAdmin(req.user!.id);
+
+    const allSongs = await db.select().from(songs);
+    const allArtists = await db.select().from(artists);
+    const allAlbums = await db.select().from(albums);
+    const allUsers = await db.select().from(users);
+
+    const totalStorageBytes = allSongs.reduce((sum, s) => sum + (s.fileSizeBytes || 0), 0);
+
+    sendOk(res, {
+      totalSongs: allSongs.length,
+      totalArtists: allArtists.length,
+      totalAlbums: allAlbums.length,
+      totalUsers: allUsers.length,
+      totalStorageBytes,
+    });
+  }),
+);
+
+// ---------------------------------------------------------------------------
 // Artists
 // ---------------------------------------------------------------------------
 
