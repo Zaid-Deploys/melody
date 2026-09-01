@@ -9,28 +9,24 @@ A private, multi-user music streaming platform — own server, own library.
 Start here: `documentation/architecture.md` for the full system design, then
 `server/README.md` and `android/README.md` for how each half is set up.
 
-## Roadmap status
-- [x] Phase 1 — Project setup
-- [x] Phase 2 — Backend foundation
-- [x] Phase 3 — Database
-- [x] Phase 4 — Authentication
-- [x] Phase 5 — Music upload/library
-- [x] Phase 6 — Android UI foundation
-- [ ] Phase 3 — Database
-- [ ] Phase 4 — Authentication
-- [ ] Phase 5 — Music upload/library
-- [ ] Phase 6 — Android UI foundation
-- [ ] Phase 7 — API integration
-- [ ] Phase 8 — Music playback
-- [ ] Phase 9 — Streaming
-- [ ] Phase 10 — Downloads
-- [ ] Phase 11 — Offline playback
-- [ ] Phase 12 — Playlists/likes/history
-- [ ] Phase 13 — Smart Shuffle
-- [ ] Phase 14 — Search
-- [ ] Phase 15 — Lyrics/artwork
-- [ ] Phase 16 — Admin system
-- [ ] Phase 17 — Security audit pass
-- [ ] Phase 18 — Testing
-- [ ] Phase 19 — AWS deployment
-- [ ] Phase 20 — J7 migration prep
+## Roadmap Status (20 Phases)
+- [x] Phase 1 — Project Setup & Multi-Module Architecture
+- [x] Phase 2 — Backend Foundation (Express & TypeScript)
+- [x] Phase 3 — Database (Drizzle ORM & Postgres Schema)
+- [x] Phase 4 — Authentication (JWT Access/Refresh Flow)
+- [x] Phase 5 — Music Upload & Catalog Management
+- [x] Phase 6 — Android UI Foundation (Jetpack Compose & Design System)
+- [x] Phase 7 — API Integration & Retrofit Client
+- [x] Phase 8 — Music Playback (Media3 & ExoPlayer Engine)
+- [x] Phase 9 — Streaming API & PlayerViewModel Integration
+- [x] Phase 10 — Downloads Subsystem (WorkManager & Room Cache)
+- [x] Phase 11 — Offline Playback Support
+- [x] Phase 12 — Playlists, Likes & Play History
+- [x] Phase 13 — Admin Panel & System Stats (`/admin/stats` & Upload Form)
+- [x] Phase 14 — Global Search & Filtering (`/search` & SearchScreen)
+- [ ] Phase 15 — Lyrics & Synchronized Text Display Subsystem
+- [ ] Phase 16 — Smart Shuffle Recommendation Engine
+- [ ] Phase 17 — Comprehensive Security Audit & Hardening Pass
+- [ ] Phase 18 — Automated Unit & Integration Testing Suite
+- [ ] Phase 19 — Production Docker & AWS Cloud Deployment Setup
+- [ ] Phase 20 — Samsung J7 Low-Resource Migration & Optimization
