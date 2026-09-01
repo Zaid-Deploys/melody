@@ -22,6 +22,7 @@ fun AuraNavHost(
     isAuthenticated: Boolean,
     modifier: Modifier = Modifier,
     innerPadding: PaddingValues,
+    onPlaySong: () -> Unit = {},
 ) {
     val startDest = if (isAuthenticated) AuraDestination.HOME.route else AuraRoutes.LOGIN
 
@@ -49,12 +50,27 @@ fun AuraNavHost(
         }
 
         // -- Main app --
-        composable(AuraDestination.HOME.route) { HomeScreen() }
+        composable(AuraDestination.HOME.route) {
+            HomeScreen(
+                onSongClick = { songId ->
+                    // Navigate to PlayerScreen; PlayerViewModel.play() is called
+                    // from within PlayerScreen on arrival with the song id.
+                    navController.navigate("${AuraRoutes.PLAYER}/$songId") {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
         composable(AuraDestination.SEARCH.route) { SearchScreen() }
         composable(AuraDestination.LIBRARY.route) { LibraryScreen() }
         composable(AuraDestination.DOWNLOADS.route) { DownloadsScreen() }
         composable(AuraDestination.PROFILE.route) { ProfileScreen() }
-        composable(AuraRoutes.PLAYER) { PlayerScreen() }
+        composable("${AuraRoutes.PLAYER}/{songId}") { backStackEntry ->
+            val songId = backStackEntry.arguments?.getString("songId")
+            PlayerScreen(songId = songId)
+        }
+        composable(AuraRoutes.PLAYER) {
+            PlayerScreen(songId = null)
+        }
     }
 }
-

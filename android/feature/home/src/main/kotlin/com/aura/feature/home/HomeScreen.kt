@@ -65,6 +65,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
+    onSongClick: (songId: String) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -77,7 +78,7 @@ fun HomeScreen(
                 message = state.message,
                 onRetry = viewModel::loadSongs,
             )
-            is HomeUiState.Success -> SongCatalog(songs = state.songs)
+            is HomeUiState.Success -> SongCatalog(songs = state.songs, onSongClick = onSongClick)
         }
     }
 }
@@ -188,7 +189,7 @@ private fun ErrorState(message: String, onRetry: () -> Unit) {
 // ─── Success — Song Catalog ──────────────────────────────────────────────
 
 @Composable
-private fun SongCatalog(songs: List<Song>) {
+private fun SongCatalog(songs: List<Song>, onSongClick: (String) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 96.dp), // room for MiniPlayerBar
@@ -226,7 +227,7 @@ private fun SongCatalog(songs: List<Song>) {
                     ) {
                         val featured = songs.take(6)
                         itemsIndexed(featured) { index, song ->
-                            FeaturedSongCard(song = song, index = index)
+                            FeaturedSongCard(song = song, index = index, onSongClick = onSongClick)
                         }
                     }
                     Spacer(modifier = Modifier.height(24.dp))
@@ -246,7 +247,7 @@ private fun SongCatalog(songs: List<Song>) {
 
         // ── Song list ──
         itemsIndexed(songs) { index, song ->
-            SongListItem(song = song, index = index)
+            SongListItem(song = song, index = index, onSongClick = onSongClick)
         }
     }
 }
@@ -264,7 +265,7 @@ private val featuredGradients = listOf(
 )
 
 @Composable
-private fun FeaturedSongCard(song: Song, index: Int) {
+private fun FeaturedSongCard(song: Song, index: Int, onSongClick: (String) -> Unit) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(index * 80L)
@@ -282,7 +283,7 @@ private fun FeaturedSongCard(song: Song, index: Int) {
             modifier = Modifier
                 .width(160.dp)
                 .height(190.dp)
-                .clickable { /* TODO: navigate to player */ },
+                .clickable { onSongClick(song.id) },
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = Color.Transparent),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -336,7 +337,7 @@ private fun FeaturedSongCard(song: Song, index: Int) {
 
                 // Play button overlay
                 IconButton(
-                    onClick = { /* TODO: play song */ },
+                    onClick = { onSongClick(song.id) },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(8.dp)
@@ -359,7 +360,7 @@ private fun FeaturedSongCard(song: Song, index: Int) {
 // ─── Song List Item ──────────────────────────────────────────────────────
 
 @Composable
-private fun SongListItem(song: Song, index: Int) {
+private fun SongListItem(song: Song, index: Int, onSongClick: (String) -> Unit) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(index * 40L)
@@ -376,7 +377,7 @@ private fun SongListItem(song: Song, index: Int) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { /* TODO: play song */ }
+                .clickable { onSongClick(song.id) }
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -429,7 +430,7 @@ private fun SongListItem(song: Song, index: Int) {
 
             // Play button
             IconButton(
-                onClick = { /* TODO: play song */ },
+                onClick = { onSongClick(song.id) },
                 modifier = Modifier.size(40.dp),
             ) {
                 Icon(

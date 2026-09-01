@@ -10,8 +10,12 @@ import com.aura.domain.model.Song
  *
  * `artistName` and `albumName` are not included in the flat song response
  * from the server — they'll be resolved by a join or separate API call
- * in later phases. For now we use "Unknown Artist" / null as placeholders.
+ * in later phases. For now we use "" / null as placeholders.
  * This is a real limitation to fix, not fake data.
+ *
+ * [artworkUrl] is derived from [SongDto.artworkKey]: when present, the
+ * server serves artwork at `/api/v1/songs/{id}/artwork`. Coil resolves the
+ * full URL because it's configured with the AURA base URL in NetworkModule.
  */
 fun SongDto.toDomain(): Song = Song(
     id = id,
@@ -27,4 +31,5 @@ fun SongDto.toDomain(): Song = Song(
     releaseYear = releaseYear,
     isLiked = false,       // Determined by likes API (Phase 12)
     isDownloaded = false,  // Determined by local Room state (Phase 10)
+    artworkUrl = if (artworkKey != null) "api/v1/songs/$id/artwork" else null,
 )

@@ -9,9 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.aura.app.navigation.AuraBottomBar
 import com.aura.app.navigation.AuraDestination
@@ -19,7 +17,6 @@ import com.aura.app.navigation.AuraNavHost
 import com.aura.app.navigation.AuraRoutes
 import com.aura.core.designsystem.AuraTheme
 import com.aura.core.designsystem.MiniPlayerBar
-import com.aura.core.designsystem.NowPlayingUiState
 import com.aura.domain.model.AuthState
 import com.aura.domain.repository.AuthRepository
 import dagger.hilt.android.AndroidEntryPoint
@@ -29,6 +26,9 @@ import javax.inject.Inject
  * Single-activity host. Observes [AuthRepository.authState] to decide
  * whether to show the auth flow or the main app shell. Bottom bar and
  * mini player are hidden when not authenticated.
+ *
+ * [MainViewModel] supplies live [NowPlayingUiState] from [AuraQueueManager]
+ * so the [MiniPlayerBar] reflects real ExoPlayer state (Phase 8).
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -50,9 +50,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AuraApp(authState: AuthState) {
+private fun AuraApp(
+    authState: AuthState,
+    mainViewModel: MainViewModel = viewModel(),
+) {
     val navController = rememberNavController()
-    var nowPlaying by remember { mutableStateOf<NowPlayingUiState?>(null) }
+    val nowPlaying by mainViewModel.nowPlaying.collectAsState()
 
     val isAuthenticated = authState is AuthState.Authenticated
 
@@ -79,9 +82,7 @@ private fun AuraApp(authState: AuthState) {
                 Column {
                     MiniPlayerBar(
                         state = nowPlaying,
-                        onPlayPauseClick = {
-                            nowPlaying = nowPlaying?.copy(isPlaying = !nowPlaying!!.isPlaying)
-                        },
+                        onPlayPauseClick = mainViewModel::playPause,
                         onBarClick = { navController.navigate(AuraRoutes.PLAYER) },
                     )
                     AuraBottomBar(navController)
@@ -93,7 +94,9 @@ private fun AuraApp(authState: AuthState) {
             navController = navController,
             isAuthenticated = isAuthenticated,
             innerPadding = innerPadding,
+            onPlaySong = mainViewModel::playPause, // placeholder; real routing via PlayerViewModel
         )
     }
 }
+
 

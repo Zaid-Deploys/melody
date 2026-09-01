@@ -1,0 +1,164 @@
+package com.aura.player
+
+import android.content.Context
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import com.aura.domain.model.Song
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * The single source of truth for playback state across the app.
+ *
+ * Lives as a [@Singleton] so [MainViewModel] (mini-bar), [PlayerViewModel]
+ * (full-screen), and [PlaybackService] all observe the same instance —
+ * no event buses, no broadcast receivers, just a plain StateFlow.
+ *
+ * Queue management and the [ExoPlayer] instance are owned here rather than
+ * inside [PlaybackService] because ViewModels must not hold a direct
+ * service reference. PlaybackService creates/destroys ExoPlayer in its
+ * lifecycle but delegates queue logic here.
+ *
+ * Phase 13 will replace [toggleShuffle] with the full SmartShuffle engine;
+ * for now, built-in ExoPlayer shuffle mode is used.
+ */
+@Singleton
+class AuraQueueManager @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
+
+    // ─── State ───────────────────────────────────────────────────────────
+
+    private val _playbackState = MutableStateFlow(PlaybackState())
+    val playbackState: StateFlow<PlaybackState> = _playbackState.asStateFlow()
+
+    // ExoPlayer reference is set by PlaybackService when it's alive, cleared
+    // when it's destroyed. We never expose it to ViewModels directly.
+    private var player: ExoPlayer? = null
+
+    // ─── Service lifecycle callbacks ──────────────────────────────────────
+
+    fun onPlayerCreated(exoPlayer: ExoPlayer) {
+        player = exoPlayer
+        exoPlayer.addListener(PlayerListener())
+    }
+
+    fun onPlayerReleased() {
+        player = null
+    }
+
+    // ─── Queue operations ─────────────────────────────────────────────────
+
+    /**
+     * Replace the current queue with [songs], resolved to [MediaItem]s using
+     * the provided [streamUrls] map (songId → URL), and begin playback from
+     * [startIndex].
+     */
+    fun setQueue(songs: List<Song>, streamUrls: Map<String, String>, startIndex: Int = 0) {
+        val player = player ?: return
+        val items = songs.mapNotNull { song ->
+            val url = streamUrls[song.id] ?: return@mapNotNull null
+            MediaItem.Builder()
+                .setMediaId(song.id)
+                .setUri(url)
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle(song.title)
+                        .setArtist(song.artistName.ifBlank { "Unknown Artist" })
+                        .setArtworkUri(
+                            song.artworkUrl?.let {
+                                android.net.Uri.parse(it)
+                            },
+                        )
+                        .build(),
+                )
+                .build()
+        }
+        if (items.isEmpty()) return
+        player.setMediaItems(items, startIndex, 0L)
+        player.prepare()
+        player.play()
+        _playbackState.value = _playbackState.value.copy(
+            currentSong = songs.getOrNull(startIndex),
+            isPlaying = true,
+        )
+    }
+
+    /**
+     * Play a single song immediately. The queue is replaced with just this song.
+     * Callers must have already resolved the [streamUrl].
+     */
+    fun playSingle(song: Song, streamUrl: String) {
+        setQueue(listOf(song), mapOf(song.id to streamUrl), startIndex = 0)
+    }
+
+    fun playPause() {
+        val p = player ?: return
+        if (p.isPlaying) p.pause() else p.play()
+    }
+
+    fun seekTo(positionMs: Long) {
+        player?.seekTo(positionMs)
+    }
+
+    fun skipNext() {
+        player?.seekToNextMediaItem()
+    }
+
+    fun skipPrevious() {
+        val p = player ?: return
+        // If more than 3 seconds in, restart; otherwise truly go previous
+        if (p.currentPosition > 3_000L) {
+            p.seekTo(0L)
+        } else {
+            p.seekToPreviousMediaItem()
+        }
+    }
+
+    fun toggleShuffle() {
+        val p = player ?: return
+        val newShuffle = !p.shuffleModeEnabled
+        p.shuffleModeEnabled = newShuffle
+        _playbackState.value = _playbackState.value.copy(shuffleEnabled = newShuffle)
+    }
+
+    fun getCurrentPositionMs(): Long = player?.currentPosition ?: 0L
+
+    // ─── ExoPlayer listener ───────────────────────────────────────────────
+
+    private inner class PlayerListener : Player.Listener {
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            _playbackState.value = _playbackState.value.copy(isPlaying = isPlaying)
+        }
+
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            // Current song changes when ExoPlayer advances the queue
+            val currentId = mediaItem?.mediaId
+            val current = _playbackState.value.queue.firstOrNull { it.id == currentId }
+            _playbackState.value = _playbackState.value.copy(currentSong = current)
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            val isBuffering = playbackState == Player.STATE_BUFFERING
+            _playbackState.value = _playbackState.value.copy(isBuffering = isBuffering)
+        }
+    }
+}
+
+/**
+ * Snapshot of the current playback state, observed by both [MainViewModel]
+ * (mini-bar) and [PlayerViewModel] (full-screen player).
+ */
+data class PlaybackState(
+    val currentSong: Song? = null,
+    val queue: List<Song> = emptyList(),
+    val isPlaying: Boolean = false,
+    val isBuffering: Boolean = false,
+    val shuffleEnabled: Boolean = false,
+)
