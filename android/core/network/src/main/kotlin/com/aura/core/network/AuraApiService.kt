@@ -19,6 +19,7 @@ import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -136,9 +137,33 @@ interface AuraApiService {
         @Query("language") language: String?,
         @Query("limit") limit: Int = 20,
     ): ApiResponse<SearchResponse>
+
+    // ---- Lyrics ----
+
+    @GET("api/v1/songs/{id}/lyrics")
+    suspend fun getLyrics(@Path("id") id: String): ApiResponse<LyricsResponse>
+
+    @PUT("api/v1/songs/{id}/lyrics")
+    suspend fun updateLyrics(
+        @Path("id") id: String,
+        @Body request: UpdateLyricsRequest,
+    ): ApiResponse<LyricsResponse>
 }
 
-// Inline DTOs for artists/albums/likes/playlists/search that are simple enough to not need their own file.
+// Inline DTOs for artists/albums/likes/playlists/search/lyrics that are simple enough to not need their own file.
+
+@kotlinx.serialization.Serializable
+data class LyricsResponse(
+    val songId: String,
+    val lyricsFormat: String? = "LRC",
+    val lyricsText: String? = null,
+)
+
+@kotlinx.serialization.Serializable
+data class UpdateLyricsRequest(
+    val lyricsText: String,
+    val format: String = "LRC",
+)
 
 @kotlinx.serialization.Serializable
 data class SearchResponse(

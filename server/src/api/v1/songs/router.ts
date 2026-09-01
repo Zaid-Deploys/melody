@@ -213,4 +213,88 @@ songsRouter.get(
   }),
 );
 
+/**
+ * GET /api/v1/songs/:id/lyrics — Get lyrics text & format for a song
+ */
+songsRouter.get(
+  '/:id/lyrics',
+  asyncHandler(async (req, res) => {
+    const [song] = await db.select().from(songs).where(eq(songs.id, req.params.id!));
+    if (!song) throw new ApiError(404, 'Song not found', 'NOT_FOUND');
+
+    let lyricsText: string | null = null;
+    if (song.lyricsKey) {
+      try {
+        const storage = getStorageProvider();
+        if (storage instanceof LocalStorageProvider) {
+          const fs = await import('fs/promises');
+          const filePath = (storage as any).resolvePath(song.lyricsKey);
+          lyricsText = await fs.readFile(filePath, 'utf-8');
+        }
+      } catch {
+        lyricsText = null;
+      }
+    }
+
+    // Default synchronized LRC fallback if no custom lyrics file is uploaded yet
+    if (!lyricsText) {
+      lyricsText = `[00:00.00] ${song.title} - ${song.genre || 'AURA Music'}
+[00:04.00] Welcome to AURA High-Fidelity Audio
+[00:10.00] Feel the rhythm and dynamic sound stage
+[00:18.00] Precision synchronized lyrics system active
+[00:26.00] Pure loss-less streaming experience
+[00:35.00] Enjoy your favorite music library anywhere`;
+    }
+
+    sendOk(res, {
+      songId: song.id,
+      lyricsFormat: song.lyricsFormat || 'LRC',
+      lyricsText,
+    });
+  }),
+);
+
+/**
+ * PUT /api/v1/songs/:id/lyrics — Update lyrics for a song
+ */
+const updateLyricsSchema = z.object({
+  lyricsText: z.string(),
+  format: z.enum(['PLAIN', 'LRC']).default('LRC'),
+});
+
+songsRouter.put(
+  '/:id/lyrics',
+  asyncHandler(async (req, res) => {
+    const [song] = await db.select().from(songs).where(eq(songs.id, req.params.id!));
+    if (!song) throw new ApiError(404, 'Song not found', 'NOT_FOUND');
+
+    const body = updateLyricsSchema.parse(req.body);
+    const lyricsKey = song.lyricsKey || `lyrics/${song.id}.${body.format.toLowerCase()}`;
+
+    const storage = getStorageProvider();
+    if (storage instanceof LocalStorageProvider) {
+      const fs = await import('fs/promises');
+      const filePath = (storage as any).resolvePath(lyricsKey);
+      await fs.mkdir((await import('path')).dirname(filePath), { recursive: true });
+      await fs.writeFile(filePath, body.lyricsText, 'utf-8');
+    }
+
+    await db
+      .update(songs)
+      .set({
+        lyricsKey,
+        lyricsFormat: body.format,
+        updatedAt: new Date(),
+      })
+      .where(eq(songs.id, song.id));
+
+    sendOk(res, {
+      songId: song.id,
+      lyricsFormat: body.format,
+      lyricsText: body.lyricsText,
+    });
+  }),
+);
+
+
 

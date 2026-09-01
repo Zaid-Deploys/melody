@@ -6,7 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.aura.domain.model.Lyrics
 import com.aura.domain.model.Song
+import com.aura.domain.repository.LyricsRepository
 import com.aura.domain.usecase.GetSongUseCase
 import com.aura.domain.usecase.GetStreamUrlUseCase
 import com.aura.player.AuraQueueManager
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -39,19 +42,39 @@ class PlayerViewModel @Inject constructor(
     private val queueManager: AuraQueueManager,
     private val getStreamUrlUseCase: GetStreamUrlUseCase,
     private val getSongUseCase: GetSongUseCase,
+    private val lyricsRepository: LyricsRepository,
 ) : ViewModel() {
+
+    // ─── Lyrics State ──────────────────────────────────────────────────────
+    private val _lyricsState = MutableStateFlow<Lyrics?>(null)
+    val lyricsState: StateFlow<Lyrics?> = _lyricsState.asStateFlow()
+
+    private var currentLyricsSongId: String? = null
 
     // ─── UI State ─────────────────────────────────────────────────────────
 
     val uiState: StateFlow<PlayerUiState> = queueManager.playbackState
         .map { ps ->
+            val pos = queueManager.getCurrentPositionMs()
+            val song = ps.currentSong
+
+            if (song != null && song.id != currentLyricsSongId) {
+                currentLyricsSongId = song.id
+                loadLyrics(song.id)
+            }
+
+            val currentLyrics = _lyricsState.value
+            val activeIndex = computeActiveLyricIndex(currentLyrics, pos)
+
             PlayerUiState(
-                currentSong = ps.currentSong,
+                currentSong = song,
                 isPlaying = ps.isPlaying,
                 isBuffering = ps.isBuffering,
                 shuffleEnabled = ps.shuffleEnabled,
-                positionMs = queueManager.getCurrentPositionMs(),
+                positionMs = pos,
                 durationMs = ps.currentSong?.durationMs ?: 0L,
+                lyrics = currentLyrics,
+                activeLyricIndex = activeIndex,
             )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlayerUiState())
@@ -124,6 +147,30 @@ class PlayerViewModel @Inject constructor(
     fun skipPrevious() = queueManager.skipPrevious()
 
     fun toggleShuffle() = queueManager.toggleShuffle()
+
+    private fun loadLyrics(songId: String) {
+        viewModelScope.launch {
+            val result = lyricsRepository.getLyrics(songId)
+            if (result.isSuccess) {
+                _lyricsState.value = result.getOrNull()
+            } else {
+                _lyricsState.value = null
+            }
+        }
+    }
+
+    private fun computeActiveLyricIndex(lyrics: Lyrics?, currentPositionMs: Long): Int {
+        if (lyrics == null || lyrics.syncedLines.isEmpty()) return -1
+        var activeIndex = -1
+        for (i in lyrics.syncedLines.indices) {
+            if (lyrics.syncedLines[i].timestampMs <= currentPositionMs) {
+                activeIndex = i
+            } else {
+                break
+            }
+        }
+        return activeIndex
+    }
 }
 
 data class PlayerUiState(
@@ -133,6 +180,8 @@ data class PlayerUiState(
     val shuffleEnabled: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
+    val lyrics: Lyrics? = null,
+    val activeLyricIndex: Int = -1,
 )
 
 sealed interface PlayerEvent {

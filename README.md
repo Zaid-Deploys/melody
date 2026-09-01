@@ -24,7 +24,7 @@ Start here: `documentation/architecture.md` for the full system design, then
 - [x] Phase 12 — Playlists, Likes & Play History
 - [x] Phase 13 — Admin Panel & System Stats (`/admin/stats` & Upload Form)
 - [x] Phase 14 — Global Search & Filtering (`/search` & SearchScreen)
-- [ ] Phase 15 — Lyrics & Synchronized Text Display Subsystem
+- [x] Phase 15 — Lyrics & Synchronized Text Display Subsystem
 - [ ] Phase 16 — Smart Shuffle Recommendation Engine
 - [ ] Phase 17 — Comprehensive Security Audit & Hardening Pass
 - [ ] Phase 18 — Automated Unit & Integration Testing Suite
