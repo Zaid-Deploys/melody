@@ -23,7 +23,10 @@ export class AwsStorageProvider implements StorageProvider {
     if (!env.AWS_REGION || !env.AWS_S3_BUCKET) {
       throw new Error('AWS_REGION and AWS_S3_BUCKET must be set when STORAGE_PROVIDER=aws');
     }
-    this.client = new S3Client({ region: env.AWS_REGION });
+    const credentials = env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY
+      ? { accessKeyId: env.AWS_ACCESS_KEY_ID, secretAccessKey: env.AWS_SECRET_ACCESS_KEY }
+      : undefined;
+    this.client = new S3Client({ region: env.AWS_REGION, credentials });
     this.bucket = env.AWS_S3_BUCKET;
   }
 

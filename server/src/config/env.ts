@@ -14,7 +14,10 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 
-  STORAGE_PROVIDER: z.enum(['aws', 'local']).default('local'),
+  STORAGE_PROVIDER: z
+    .enum(['aws', 's3', 'local'])
+    .default('local')
+    .transform((val) => (val === 's3' ? 'aws' : val)),
 
   // Comma-separated list of origins the Android app (or a future web client)
   // is allowed to call this API from. Empty in development, since the
@@ -26,6 +29,8 @@ const envSchema = z.object({
 
   AWS_REGION: z.string().optional(),
   AWS_S3_BUCKET: z.string().optional(),
+  AWS_ACCESS_KEY_ID: z.string().optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().optional(),
 
   LOCAL_STORAGE_ROOT: z.string().default('./local-music-storage'),
 
