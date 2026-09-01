@@ -18,9 +18,8 @@ android {
         versionName = "0.1.0"
 
         // Single config point per Section 28 of the architecture doc.
-        // Debug builds point at a local dev server; release points at the
-        // real AURA server. Never hardcode this string elsewhere.
-        buildConfigField("String", "AURA_API_BASE_URL", "\"http://10.0.2.2:4000/\"")
+        // Points at the real AWS AURA cloud server. Never hardcode this string elsewhere.
+        buildConfigField("String", "AURA_API_BASE_URL", "\"http://3.231.153.30:4000/\"")
     }
 
     buildTypes {
