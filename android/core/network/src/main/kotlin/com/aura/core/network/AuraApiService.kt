@@ -67,6 +67,9 @@ interface AuraApiService {
     @GET("api/v1/songs/{id}/stream-url")
     suspend fun getStreamUrl(@Path("id") id: String): ApiResponse<StreamUrlResponse>
 
+    @GET("api/v1/songs/{id}/download-url")
+    suspend fun getDownloadUrl(@Path("id") id: String): ApiResponse<DownloadUrlResponse>
+
     // ---- Artists ----
 
     @GET("api/v1/artists")
@@ -88,6 +91,9 @@ interface AuraApiService {
 
 @kotlinx.serialization.Serializable
 data class StreamUrlResponse(val streamUrl: String)
+
+@kotlinx.serialization.Serializable
+data class DownloadUrlResponse(val downloadUrl: String)
 
 @kotlinx.serialization.Serializable
 data class ArtistDto(

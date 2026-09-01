@@ -153,3 +153,64 @@ songsRouter.get(
   }),
 );
 
+/**
+ * Returns JSON { data: { downloadUrl: string } } for download workers.
+ */
+songsRouter.get(
+  '/:id/download-url',
+  asyncHandler(async (req, res) => {
+    const [song] = await db.select().from(songs).where(eq(songs.id, req.params.id!));
+    if (!song) throw new ApiError(404, 'Song not found', 'NOT_FOUND');
+
+    const storage = getStorageProvider();
+    const rawUrl = await storage.getStreamUrl(song.fileKey);
+
+    if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+      sendOk(res, { downloadUrl: rawUrl });
+      return;
+    }
+
+    const host = req.get('host') || 'localhost:4000';
+    const protocol = req.protocol || 'http';
+    const downloadUrl = `${protocol}://${host}/api/v1/songs/${song.id}/download`;
+    sendOk(res, { downloadUrl });
+  }),
+);
+
+/**
+ * Direct file download endpoint with Content-Disposition: attachment header.
+ */
+songsRouter.get(
+  '/:id/download',
+  asyncHandler(async (req, res, next) => {
+    const [song] = await db.select().from(songs).where(eq(songs.id, req.params.id!));
+    if (!song) throw new ApiError(404, 'Song not found', 'NOT_FOUND');
+
+    const storage = getStorageProvider();
+    const rawUrl = await storage.getStreamUrl(song.fileKey);
+
+    if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+      res.redirect(302, rawUrl);
+      return;
+    }
+
+    if (storage instanceof LocalStorageProvider) {
+      try {
+        const filePath = (storage as any).resolvePath(song.fileKey);
+        const fileName = `${song.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.${song.fileFormat || 'mp3'}`;
+        res.download(filePath, fileName, (err) => {
+          if (err && !res.headersSent) {
+            next(new ApiError(404, 'Audio file not found on disk', 'FILE_NOT_FOUND'));
+          }
+        });
+        return;
+      } catch {
+        throw new ApiError(404, 'Audio file key invalid or missing', 'FILE_NOT_FOUND');
+      }
+    }
+
+    res.redirect(302, rawUrl);
+  }),
+);
+
+

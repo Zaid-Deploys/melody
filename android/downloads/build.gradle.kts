@@ -20,6 +20,8 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":core:common"))
     implementation(project(":core:database"))
+    implementation(project(":core:network"))
+    implementation(libs.okhttp.core)
     implementation(libs.work.runtime.ktx)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

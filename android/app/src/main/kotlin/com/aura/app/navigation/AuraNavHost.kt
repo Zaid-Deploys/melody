@@ -63,7 +63,15 @@ fun AuraNavHost(
         }
         composable(AuraDestination.SEARCH.route) { SearchScreen() }
         composable(AuraDestination.LIBRARY.route) { LibraryScreen() }
-        composable(AuraDestination.DOWNLOADS.route) { DownloadsScreen() }
+        composable(AuraDestination.DOWNLOADS.route) {
+            DownloadsScreen(
+                onSongClick = { songId ->
+                    navController.navigate("${AuraRoutes.PLAYER}/$songId") {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
         composable(AuraDestination.PROFILE.route) { ProfileScreen() }
         composable("${AuraRoutes.PLAYER}/{songId}") { backStackEntry ->
             val songId = backStackEntry.arguments?.getString("songId")
