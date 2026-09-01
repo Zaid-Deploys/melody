@@ -8,6 +8,7 @@ import { adminRouter } from './admin/router.js';
 import { likesRouter } from './likes/router.js';
 import { historyRouter } from './history/router.js';
 import { playlistsRouter } from './playlists/router.js';
+import { searchRouter } from './search/router.js';
 
 /**
  * Every versioned route mounts here, not directly on the app. app.ts only
@@ -24,4 +25,6 @@ v1Router.use('/admin', adminRouter);
 v1Router.use('/likes', likesRouter);
 v1Router.use('/history', historyRouter);
 v1Router.use('/playlists', playlistsRouter);
+v1Router.use('/search', searchRouter);
+
 

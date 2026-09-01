@@ -126,9 +126,26 @@ interface AuraApiService {
         @Part("language") language: RequestBody?,
         @Part audio: MultipartBody.Part,
     ): ApiResponse<SongDto>
+
+    // ---- Search ----
+
+    @GET("api/v1/search")
+    suspend fun search(
+        @Query("q") query: String?,
+        @Query("genre") genre: String?,
+        @Query("language") language: String?,
+        @Query("limit") limit: Int = 20,
+    ): ApiResponse<SearchResponse>
 }
 
-// Inline DTOs for artists/albums/likes/playlists that are simple enough to not need their own file.
+// Inline DTOs for artists/albums/likes/playlists/search that are simple enough to not need their own file.
+
+@kotlinx.serialization.Serializable
+data class SearchResponse(
+    val songs: List<SongDto> = emptyList(),
+    val artists: List<ArtistDto> = emptyList(),
+    val albums: List<AlbumDto> = emptyList(),
+)
 
 @kotlinx.serialization.Serializable
 data class AdminStatsResponse(
