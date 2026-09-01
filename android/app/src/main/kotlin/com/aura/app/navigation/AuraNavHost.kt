@@ -14,6 +14,7 @@ import com.aura.feature.downloadsscreen.DownloadsScreen
 import com.aura.feature.home.HomeScreen
 import com.aura.feature.library.LibraryScreen
 import com.aura.feature.playerscreen.PlayerScreen
+import com.aura.feature.playlist.PlaylistScreen
 import com.aura.feature.profile.ProfileScreen
 import com.aura.feature.search.SearchScreen
 
@@ -87,8 +88,39 @@ fun AuraNavHost(
                 },
             )
         }
-        composable(AuraDestination.PROFILE.route) { ProfileScreen() }
+
+        composable(AuraDestination.PROFILE.route) {
+            ProfileScreen(
+                onNavigateToAdmin = {
+                    navController.navigate(AuraRoutes.ADMIN) {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToDownloads = {
+                    navController.navigate(AuraDestination.DOWNLOADS.route) {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToLibrary = {
+                    navController.navigate(AuraDestination.LIBRARY.route) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
         composable(AuraRoutes.ADMIN) { AdminScreen() }
+        composable("${AuraRoutes.PLAYLIST}/{playlistId}") { backStackEntry ->
+            val playlistId = backStackEntry.arguments?.getString("playlistId")
+            PlaylistScreen(
+                playlistId = playlistId,
+                onBackClick = { navController.popBackStack() },
+                onSongClick = { songId ->
+                    navController.navigate("${AuraRoutes.PLAYER}/$songId") {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
         composable("${AuraRoutes.PLAYER}/{songId}") { backStackEntry ->
             val songId = backStackEntry.arguments?.getString("songId")
             PlayerScreen(songId = songId)

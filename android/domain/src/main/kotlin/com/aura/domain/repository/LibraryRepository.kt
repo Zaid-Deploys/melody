@@ -1,6 +1,7 @@
 package com.aura.domain.repository
 
 import com.aura.domain.model.Playlist
+import com.aura.domain.model.PlaylistDetails
 import com.aura.domain.model.Song
 
 interface LibraryRepository {
@@ -9,5 +10,5 @@ interface LibraryRepository {
     suspend fun unlikeSong(songId: String): Result<Boolean>
     suspend fun getPlaylists(): Result<List<Playlist>>
     suspend fun createPlaylist(title: String, description: String?): Result<Playlist>
-    suspend fun getPlaylistDetails(id: String): Result<Pair<Playlist, List<Song>>>
+    suspend fun getPlaylistDetails(id: String): Result<PlaylistDetails>
 }

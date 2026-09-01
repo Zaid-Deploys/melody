@@ -8,3 +8,8 @@ data class Playlist(
     val isPublic: Boolean = false,
     val songCount: Int = 0,
 )
+
+data class PlaylistDetails(
+    val playlist: Playlist,
+    val songs: List<Song> = emptyList(),
+)

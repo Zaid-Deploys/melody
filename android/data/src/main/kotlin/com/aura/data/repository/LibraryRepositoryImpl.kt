@@ -37,11 +37,11 @@ class LibraryRepositoryImpl @Inject constructor(
         response.data.toDomain()
     }
 
-    override suspend fun getPlaylistDetails(id: String): Result<Pair<Playlist, List<Song>>> = runCatching {
+    override suspend fun getPlaylistDetails(id: String): Result<com.aura.domain.model.PlaylistDetails> = runCatching {
         val response = apiService.getPlaylistDetails(id)
         val playlist = response.data.playlist.toDomain(songCount = response.data.songs.size)
         val songs = response.data.songs.map { it.toDomain() }
-        Pair(playlist, songs)
+        com.aura.domain.model.PlaylistDetails(playlist, songs)
     }
 }
 
