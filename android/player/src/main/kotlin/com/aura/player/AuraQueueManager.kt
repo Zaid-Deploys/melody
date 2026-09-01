@@ -123,9 +123,19 @@ class AuraQueueManager @Inject constructor(
 
     fun toggleShuffle() {
         val p = player ?: return
-        val newShuffle = !p.shuffleModeEnabled
-        p.shuffleModeEnabled = newShuffle
-        _playbackState.value = _playbackState.value.copy(shuffleEnabled = newShuffle)
+        val currentMode = _playbackState.value.shuffleMode
+        val nextMode = when (currentMode) {
+            ShuffleMode.OFF -> ShuffleMode.STANDARD
+            ShuffleMode.STANDARD -> ShuffleMode.SMART
+            ShuffleMode.SMART -> ShuffleMode.OFF
+        }
+
+        p.shuffleModeEnabled = nextMode != ShuffleMode.OFF
+
+        _playbackState.value = _playbackState.value.copy(
+            shuffleEnabled = nextMode != ShuffleMode.OFF,
+            shuffleMode = nextMode,
+        )
     }
 
     fun getCurrentPositionMs(): Long = player?.currentPosition ?: 0L
@@ -151,6 +161,12 @@ class AuraQueueManager @Inject constructor(
     }
 }
 
+enum class ShuffleMode {
+    OFF,
+    STANDARD,
+    SMART,
+}
+
 /**
  * Snapshot of the current playback state, observed by both [MainViewModel]
  * (mini-bar) and [PlayerViewModel] (full-screen player).
@@ -161,4 +177,5 @@ data class PlaybackState(
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
     val shuffleEnabled: Boolean = false,
+    val shuffleMode: ShuffleMode = ShuffleMode.OFF,
 )

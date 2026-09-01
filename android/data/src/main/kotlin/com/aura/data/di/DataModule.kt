@@ -41,6 +41,9 @@ abstract class DataModule {
     @Binds
     abstract fun bindLyricsRepository(impl: com.aura.data.repository.LyricsRepositoryImpl): com.aura.domain.repository.LyricsRepository
 
+    @Binds
+    abstract fun bindRecommendationRepository(impl: com.aura.data.repository.RecommendationRepositoryImpl): com.aura.domain.repository.RecommendationRepository
+
     /** AuraTokenStore implements AuraTokenProvider — interceptor gets real tokens now. */
     @Binds
     abstract fun bindTokenProvider(impl: AuraTokenStore): AuraTokenProvider

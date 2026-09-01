@@ -148,6 +148,14 @@ interface AuraApiService {
         @Path("id") id: String,
         @Body request: UpdateLyricsRequest,
     ): ApiResponse<LyricsResponse>
+
+    // ---- Recommendations ----
+
+    @GET("api/v1/recommendations/smart-shuffle")
+    suspend fun getSmartShuffle(
+        @Query("currentSongId") currentSongId: String? = null,
+        @Query("limit") limit: Int = 20,
+    ): ApiResponse<SongsListResponse>
 }
 
 // Inline DTOs for artists/albums/likes/playlists/search/lyrics that are simple enough to not need their own file.

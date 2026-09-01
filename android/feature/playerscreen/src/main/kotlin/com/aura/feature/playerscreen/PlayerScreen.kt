@@ -180,7 +180,7 @@ fun PlayerScreen(
             // Playback controls
             PlaybackControls(
                 isPlaying = uiState.isPlaying,
-                shuffleEnabled = uiState.shuffleEnabled,
+                shuffleMode = uiState.shuffleMode,
                 onPlayPause = viewModel::playPause,
                 onSkipNext = viewModel::skipNext,
                 onSkipPrevious = viewModel::skipPrevious,
@@ -404,7 +404,7 @@ private fun SeekBar(
 @Composable
 private fun PlaybackControls(
     isPlaying: Boolean,
-    shuffleEnabled: Boolean,
+    shuffleMode: com.aura.player.ShuffleMode,
     onPlayPause: () -> Unit,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
@@ -416,12 +416,27 @@ private fun PlaybackControls(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onToggleShuffle) {
-            Icon(
-                imageVector = Icons.Rounded.Shuffle,
-                contentDescription = "Shuffle",
-                tint = if (shuffleEnabled) AuraColors.Accent else Color.White.copy(alpha = 0.4f),
-                modifier = Modifier.size(24.dp),
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Rounded.Shuffle,
+                    contentDescription = "Shuffle",
+                    tint = when (shuffleMode) {
+                        com.aura.player.ShuffleMode.OFF -> Color.White.copy(alpha = 0.4f)
+                        com.aura.player.ShuffleMode.STANDARD -> AuraColors.Accent
+                        com.aura.player.ShuffleMode.SMART -> Color(0xFFFFD700) // Gold for Smart Shuffle
+                    },
+                    modifier = Modifier.size(24.dp),
+                )
+                if (shuffleMode == com.aura.player.ShuffleMode.SMART) {
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFFFFD700))
+                            .align(Alignment.TopEnd),
+                    )
+                }
+            }
         }
 
         IconButton(onClick = onSkipPrevious) {
