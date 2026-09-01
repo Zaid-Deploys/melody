@@ -17,4 +17,5 @@ android {
 dependencies {
     implementation(project(":domain"))
     implementation(libs.kotlinx.coroutines.android)
+    testImplementation(libs.junit)
 }
