@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../../../db/client.js';
-import { songs } from '../../../db/schema.js';
+import { artists, songs } from '../../../db/schema.js';
 import { authGuard } from '../../../middleware/auth.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ApiError } from '../../../middleware/errorHandler.js';
@@ -11,6 +11,40 @@ import { getStorageProvider } from '../../../storage/index.js';
 import { LocalStorageProvider } from '../../../storage/LocalStorageProvider.js';
 
 export const songsRouter = Router();
+
+// AURA is a private multi-user platform (Section 6) — browsing the catalog
+// still requires being a logged-in member of it, not the public internet.
+songsRouter.get(
+  '/:id/artwork',
+  asyncHandler(async (req, res, next) => {
+    const [song] = await db.select().from(songs).where(eq(songs.id, req.params.id!));
+    if (!song || !song.artworkKey) throw new ApiError(404, 'Song artwork not found', 'NOT_FOUND');
+
+    const storage = getStorageProvider();
+    const rawUrl = await storage.getStreamUrl(song.artworkKey);
+
+    if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+      res.redirect(302, rawUrl);
+      return;
+    }
+
+    if (storage instanceof LocalStorageProvider) {
+      try {
+        const filePath = (storage as any).resolvePath(song.artworkKey);
+        res.sendFile(filePath, (err) => {
+          if (err && !res.headersSent) {
+            next(new ApiError(404, 'Song artwork file not found on disk', 'FILE_NOT_FOUND'));
+          }
+        });
+        return;
+      } catch {
+        throw new ApiError(404, 'Song artwork key invalid or missing', 'FILE_NOT_FOUND');
+      }
+    }
+
+    res.redirect(302, rawUrl);
+  }),
+);
 
 // AURA is a private multi-user platform (Section 6) — browsing the catalog
 // still requires being a logged-in member of it, not the public internet.
@@ -49,9 +83,6 @@ songsRouter.get(
   asyncHandler(async (req, res) => {
     const query = listQuerySchema.parse(req.query);
 
-    // Cursor pagination on (createdAt, id) rather than OFFSET — Section F of
-    // the architecture doc: OFFSET gets slow as the library grows past the
-    // current ~500 songs, this doesn't.
     const conditions = [];
     if (query.genre) conditions.push(eq(songs.genre, query.genre));
     if (query.language) conditions.push(eq(songs.language, query.language));
@@ -67,28 +98,47 @@ songsRouter.get(
     }
 
     const rows = await db
-      .select()
+      .select({
+        song: songs,
+        artistName: artists.name,
+      })
       .from(songs)
+      .leftJoin(artists, eq(songs.artistId, artists.id))
       .where(conditions.length > 0 ? and(...conditions) : undefined)
       .orderBy(desc(songs.createdAt), desc(songs.id))
       .limit(query.limit + 1);
 
     const hasMore = rows.length > query.limit;
     const page = hasMore ? rows.slice(0, query.limit) : rows;
-    const nextCursor = hasMore && page.length > 0 ? encodeCursor(page[page.length - 1]!) : null;
+    const mappedSongs = page.map((r) => ({
+      ...r.song,
+      artistName: r.artistName || null,
+    }));
+    const nextCursor = hasMore && page.length > 0 ? encodeCursor(page[page.length - 1]!.song) : null;
 
-    sendOk(res, { songs: page, nextCursor });
+    sendOk(res, { songs: mappedSongs, nextCursor });
   }),
 );
 
 songsRouter.get(
   '/:id',
   asyncHandler(async (req, res) => {
-    const [song] = await db.select().from(songs).where(eq(songs.id, req.params.id!));
-    if (!song) throw new ApiError(404, 'Song not found', 'NOT_FOUND');
-    sendOk(res, song);
+    const [row] = await db
+      .select({
+        song: songs,
+        artistName: artists.name,
+      })
+      .from(songs)
+      .leftJoin(artists, eq(songs.artistId, artists.id))
+      .where(eq(songs.id, req.params.id!));
+    if (!row) throw new ApiError(404, 'Song not found', 'NOT_FOUND');
+    sendOk(res, { ...row.song, artistName: row.artistName || null });
   }),
 );
+
+
+
+
 
 /**
  * Returns JSON { data: { streamUrl: string } } with a playable URL for the client.

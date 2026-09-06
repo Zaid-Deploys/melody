@@ -6,11 +6,12 @@ import { parseBuffer } from 'music-metadata';
 import { db } from '../../../db/client.js';
 import { albums, artists, songs, users } from '../../../db/schema.js';
 import { authGuard, roleGuard } from '../../../middleware/auth.js';
-import { songUpload } from '../../../middleware/upload.js';
+import { imageUpload, songUpload } from '../../../middleware/upload.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ApiError } from '../../../middleware/errorHandler.js';
 import { sendCreated, sendNoContent, sendOk } from '../../../utils/respond.js';
 import { getStorageProvider } from '../../../storage/index.js';
+import { env } from '../../../config/env.js';
 import { createAlbumSchema, createArtistSchema, createSongMetadataSchema, updateSongMetadataSchema } from './schemas.js';
 
 export const adminRouter = Router();
@@ -52,6 +53,9 @@ adminRouter.get(
       totalAlbums: allAlbums.length,
       totalUsers: allUsers.length,
       totalStorageBytes,
+      storageProvider: env.STORAGE_PROVIDER,
+      awsBucket: env.AWS_S3_BUCKET,
+      awsKeysPresent: !!(env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY),
     });
   }),
 );
@@ -70,6 +74,38 @@ adminRouter.post(
     sendCreated(res, artist);
   }),
 );
+
+adminRouter.post(
+  '/artists/:id/image',
+  imageUpload,
+  asyncHandler(async (req, res) => {
+    await assertStillAdmin(req.user!.id);
+    const file = req.file;
+    if (!file) throw new ApiError(400, 'An "image" file is required', 'MISSING_IMAGE_FILE');
+
+    const [artist] = await db.select().from(artists).where(eq(artists.id, req.params.id!));
+    if (!artist) throw new ApiError(404, 'Artist not found', 'NOT_FOUND');
+
+    const storage = getStorageProvider();
+    const ext = path.extname(file.originalname) || '.jpg';
+    const key = `artists/${artist.id}${ext}`;
+
+    await storage.upload({
+      key,
+      data: file.buffer,
+      contentType: file.mimetype,
+    });
+
+    const [updatedArtist] = await db
+      .update(artists)
+      .set({ imageKey: key })
+      .where(eq(artists.id, artist.id))
+      .returning();
+
+    sendOk(res, updatedArtist);
+  }),
+);
+
 
 // ---------------------------------------------------------------------------
 // Albums

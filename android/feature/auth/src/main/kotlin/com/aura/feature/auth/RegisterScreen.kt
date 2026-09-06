@@ -58,6 +58,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aura.core.designsystem.AuraColors
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+
 /**
  * Premium registration screen — mirrors the design language of LoginScreen
  * with an additional display-name field. Shares the same AuthViewModel so
@@ -82,16 +85,18 @@ fun RegisterScreen(
 
     val textFieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = AuraColors.Accent,
-        unfocusedBorderColor = AuraColors.DarkSurfaceVariant,
-        focusedLabelColor = AuraColors.AccentDark,
-        unfocusedLabelColor = AuraColors.DarkOnSurfaceVariant,
-        cursorColor = AuraColors.AccentDark,
-        focusedTextColor = AuraColors.DarkOnBackground,
-        unfocusedTextColor = AuraColors.DarkOnBackground,
-        focusedLeadingIconColor = AuraColors.AccentDark,
-        unfocusedLeadingIconColor = AuraColors.DarkOnSurfaceVariant,
-        focusedTrailingIconColor = AuraColors.AccentDark,
-        unfocusedTrailingIconColor = AuraColors.DarkOnSurfaceVariant,
+        unfocusedBorderColor = AuraColors.DividerBorder,
+        focusedLabelColor = AuraColors.Accent,
+        unfocusedLabelColor = AuraColors.SecondaryText,
+        cursorColor = AuraColors.Accent,
+        focusedTextColor = AuraColors.PrimaryText,
+        unfocusedTextColor = AuraColors.PrimaryText,
+        focusedLeadingIconColor = AuraColors.Accent,
+        unfocusedLeadingIconColor = AuraColors.SecondaryText,
+        focusedTrailingIconColor = AuraColors.Accent,
+        unfocusedTrailingIconColor = AuraColors.SecondaryText,
+        focusedContainerColor = AuraColors.InputBg,
+        unfocusedContainerColor = AuraColors.InputBg,
     )
 
     Box(
@@ -103,7 +108,8 @@ fun RegisterScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 32.dp),
+                .padding(horizontal = 32.dp, vertical = 24.dp)
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // -- Branding --
@@ -245,9 +251,9 @@ fun RegisterScreen(
                 enabled = !state.isLoading,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AuraColors.Accent,
-                    contentColor = Color.White,
-                    disabledContainerColor = AuraColors.Accent.copy(alpha = 0.5f),
+                    containerColor = AuraColors.ButtonBg,
+                    contentColor = AuraColors.ButtonContent,
+                    disabledContainerColor = AuraColors.ButtonBg.copy(alpha = 0.5f),
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -256,7 +262,7 @@ fun RegisterScreen(
                 if (state.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(22.dp),
-                        color = Color.White,
+                        color = AuraColors.ButtonContent,
                         strokeWidth = 2.dp,
                     )
                 } else {

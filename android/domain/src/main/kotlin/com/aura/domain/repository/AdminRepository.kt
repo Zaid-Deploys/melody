@@ -12,5 +12,6 @@ interface AdminRepository {
         genre: String?,
         language: String?,
         audioFile: File,
+        artworkFile: File? = null,
     ): Result<Song>
 }

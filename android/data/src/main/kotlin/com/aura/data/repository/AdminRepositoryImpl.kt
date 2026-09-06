@@ -1,6 +1,8 @@
 package com.aura.data.repository
 
 import com.aura.core.network.AuraApiService
+import com.aura.core.network.AuraApiBaseUrl
+import com.aura.core.network.dto.toUserFacingMessage
 import com.aura.data.mapper.toDomain
 import com.aura.domain.model.AdminStats
 import com.aura.domain.model.Song
@@ -14,17 +16,25 @@ import javax.inject.Inject
 
 class AdminRepositoryImpl @Inject constructor(
     private val apiService: AuraApiService,
+    private val baseUrl: AuraApiBaseUrl,
 ) : AdminRepository {
 
     override suspend fun getAdminStats(): Result<AdminStats> = runCatching {
-        val response = apiService.getAdminStats()
-        AdminStats(
-            totalSongs = response.data.totalSongs,
-            totalArtists = response.data.totalArtists,
-            totalAlbums = response.data.totalAlbums,
-            totalUsers = response.data.totalUsers,
-            totalStorageBytes = response.data.totalStorageBytes,
-        )
+        try {
+            val response = apiService.getAdminStats()
+            AdminStats(
+                totalSongs = response.data.totalSongs,
+                totalArtists = response.data.totalArtists,
+                totalAlbums = response.data.totalAlbums,
+                totalUsers = response.data.totalUsers,
+                totalStorageBytes = response.data.totalStorageBytes,
+                storageProvider = response.data.storageProvider ?: "unknown",
+                awsBucket = response.data.awsBucket,
+                awsKeysPresent = response.data.awsKeysPresent ?: false,
+            )
+        } catch (e: Throwable) {
+            throw Exception(e.toUserFacingMessage())
+        }
     }
 
     override suspend fun uploadSong(
@@ -33,23 +43,34 @@ class AdminRepositoryImpl @Inject constructor(
         genre: String?,
         language: String?,
         audioFile: File,
+        artworkFile: File?,
     ): Result<Song> = runCatching {
-        val titleBody = title.toRequestBody("text/plain".toMediaTypeOrNull())
-        val artistIdBody = artistId.toRequestBody("text/plain".toMediaTypeOrNull())
-        val genreBody = genre?.toRequestBody("text/plain".toMediaTypeOrNull())
-        val languageBody = language?.toRequestBody("text/plain".toMediaTypeOrNull())
+        try {
+            val titleBody = title.toRequestBody("text/plain".toMediaTypeOrNull())
+            val artistIdBody = artistId.toRequestBody("text/plain".toMediaTypeOrNull())
+            val genreBody = genre?.toRequestBody("text/plain".toMediaTypeOrNull())
+            val languageBody = language?.toRequestBody("text/plain".toMediaTypeOrNull())
 
-        val fileReqBody = audioFile.asRequestBody("audio/*".toMediaTypeOrNull())
-        val audioPart = MultipartBody.Part.createFormData("audio", audioFile.name, fileReqBody)
+            val fileReqBody = audioFile.asRequestBody("audio/*".toMediaTypeOrNull())
+            val audioPart = MultipartBody.Part.createFormData("audio", audioFile.name, fileReqBody)
 
-        val response = apiService.uploadSong(
-            title = titleBody,
-            artistId = artistIdBody,
-            genre = genreBody,
-            language = languageBody,
-            audio = audioPart,
-        )
+            val artworkPart = artworkFile?.let { file ->
+                val artworkReqBody = file.asRequestBody("image/*".toMediaTypeOrNull())
+                MultipartBody.Part.createFormData("artwork", file.name, artworkReqBody)
+            }
 
-        response.data.toDomain()
+            val response = apiService.uploadSong(
+                title = titleBody,
+                artistId = artistIdBody,
+                genre = genreBody,
+                language = languageBody,
+                audio = audioPart,
+                artwork = artworkPart,
+            )
+
+            response.data.toDomain(baseUrl.value)
+        } catch (e: Throwable) {
+            throw Exception(e.toUserFacingMessage())
+        }
     }
 }

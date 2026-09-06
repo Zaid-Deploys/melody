@@ -60,14 +60,7 @@ fun ProfileScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        AuraColors.DarkSurfaceVariant,
-                        AuraColors.DarkBackground,
-                    )
-                )
-            )
+            .background(AuraColors.Background)
             .padding(16.dp),
     ) {
         if (uiState.isLoading) {
@@ -88,7 +81,7 @@ fun ProfileScreen(
                     modifier = Modifier
                         .size(96.dp)
                         .clip(CircleShape)
-                        .background(AuraColors.Accent.copy(alpha = 0.2f)),
+                        .background(AuraColors.Surface),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -103,14 +96,14 @@ fun ProfileScreen(
 
                 // Name & Email
                 Text(
-                    text = user?.displayName ?: "AURA User",
-                    color = Color.White,
+                    text = user?.displayName ?: "Melody User",
+                    color = AuraColors.PrimaryText,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = user?.email ?: "user@aura.music",
-                    color = AuraColors.DarkOnSurfaceVariant,
+                    text = user?.email ?: "user@melody.music",
+                    color = AuraColors.SecondaryText,
                     fontSize = 14.sp,
                 )
 
@@ -121,23 +114,20 @@ fun ProfileScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(
-                            if (isAdmin) AuraColors.Accent.copy(alpha = 0.2f)
-                            else AuraColors.DarkSurface
-                        )
+                        .background(AuraColors.Surface)
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Shield,
                             contentDescription = null,
-                            tint = if (isAdmin) AuraColors.Accent else AuraColors.DarkOnSurfaceVariant,
+                            tint = AuraColors.Accent,
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (isAdmin) "ADMINISTRATOR" else "MEMBER",
-                            color = if (isAdmin) AuraColors.Accent else AuraColors.DarkOnSurfaceVariant,
+                            color = AuraColors.Accent,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -165,7 +155,7 @@ fun ProfileScreen(
                         title = "Offline Downloads",
                         subtitle = "Manage downloaded tracks",
                         icon = Icons.Default.Download,
-                        iconTint = Color(0xFF4CAF50),
+                        iconTint = AuraColors.Accent,
                         onClick = onNavigateToDownloads,
                     )
 
@@ -173,7 +163,7 @@ fun ProfileScreen(
                         title = "Your Library & Playlists",
                         subtitle = "Liked songs and custom playlists",
                         icon = Icons.Default.LibraryMusic,
-                        iconTint = Color(0xFF2196F3),
+                        iconTint = AuraColors.Accent,
                         onClick = onNavigateToLibrary,
                     )
                 }
@@ -184,7 +174,10 @@ fun ProfileScreen(
                 Button(
                     onClick = viewModel::logout,
                     enabled = !uiState.isLoggingOut,
-                    colors = ButtonDefaults.buttonColors(containerColor = AuraColors.Error),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AuraColors.ButtonBg,
+                        contentColor = AuraColors.ButtonContent,
+                    ),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -192,7 +185,7 @@ fun ProfileScreen(
                 ) {
                     if (uiState.isLoggingOut) {
                         CircularProgressIndicator(
-                            color = Color.White,
+                            color = AuraColors.ButtonContent,
                             modifier = Modifier.size(22.dp),
                         )
                     } else {
@@ -200,12 +193,12 @@ fun ProfileScreen(
                             Icon(
                                 imageVector = Icons.Default.ExitToApp,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = AuraColors.ButtonContent,
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Sign Out of AURA",
-                                color = Color.White,
+                                text = "Sign Out of Melody",
+                                color = AuraColors.ButtonContent,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
                             )
@@ -230,7 +223,7 @@ private fun ProfileOptionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(AuraColors.DarkSurface)
+            .background(AuraColors.Surface)
             .clickable(onClick = onClick)
             .padding(14.dp),
     ) {
@@ -238,7 +231,7 @@ private fun ProfileOptionRow(
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(iconTint.copy(alpha = 0.15f)),
+                .background(AuraColors.InputBg),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -254,13 +247,13 @@ private fun ProfileOptionRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = Color.White,
+                color = AuraColors.SurfaceText,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = subtitle,
-                color = AuraColors.DarkOnSurfaceVariant,
+                color = AuraColors.SecondaryText,
                 fontSize = 12.sp,
             )
         }
@@ -268,7 +261,8 @@ private fun ProfileOptionRow(
         Icon(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = null,
-            tint = AuraColors.DarkOnSurfaceVariant,
+            tint = AuraColors.SecondaryText,
         )
     }
 }
+

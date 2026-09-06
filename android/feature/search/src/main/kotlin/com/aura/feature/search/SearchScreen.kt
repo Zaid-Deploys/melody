@@ -1,5 +1,6 @@
 package com.aura.feature.search
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -66,14 +66,7 @@ fun SearchScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        AuraColors.DarkSurfaceVariant,
-                        AuraColors.DarkBackground,
-                    )
-                )
-            ),
+            .background(AuraColors.Background),
     ) {
         Column(
             modifier = Modifier
@@ -82,24 +75,32 @@ fun SearchScreen(
         ) {
             // Header
             Text(
-                text = "Search Catalog",
-                color = Color.White,
-                fontSize = 26.sp,
+                text = "Search",
+                color = AuraColors.PrimaryText,
+                fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            // Search Bar Input
+            // Spotify-style Search Bar Input
             OutlinedTextField(
                 value = uiState.query,
                 onValueChange = viewModel::onQueryChanged,
-                placeholder = { Text("Search songs, artists, albums...", color = AuraColors.DarkOnSurfaceVariant) },
+                placeholder = {
+                    Text(
+                        text = "What do you want to listen to?",
+                        color = Color(0xFF535353),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = null,
-                        tint = AuraColors.Accent,
+                        tint = Color(0xFF121212),
+                        modifier = Modifier.size(24.dp),
                     )
                 },
                 trailingIcon = {
@@ -108,21 +109,22 @@ fun SearchScreen(
                             Icon(
                                 imageVector = Icons.Default.Clear,
                                 contentDescription = "Clear",
-                                tint = AuraColors.DarkOnSurfaceVariant,
+                                tint = Color(0xFF121212),
                             )
                         }
                     }
                 },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AuraColors.Accent,
-                    unfocusedBorderColor = AuraColors.DarkSurface,
-                    focusedContainerColor = AuraColors.DarkSurface,
-                    unfocusedContainerColor = AuraColors.DarkSurface,
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
+                    focusedBorderColor = Color.White,
+                    unfocusedBorderColor = Color.White,
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    focusedTextColor = Color(0xFF121212),
+                    unfocusedTextColor = Color(0xFF121212),
+                    cursorColor = Color(0xFF121212),
                 ),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -131,7 +133,7 @@ fun SearchScreen(
             // Filter Chips (Genre & Language)
             Text(
                 text = "Genres & Languages",
-                color = AuraColors.DarkOnSurfaceVariant,
+                color = AuraColors.SecondaryText,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -144,11 +146,17 @@ fun SearchScreen(
                         selected = isSelected,
                         onClick = { viewModel.onGenreSelected(genre) },
                         label = { Text(genre, fontSize = 12.sp) },
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isSelected,
+                            borderColor = AuraColors.ChipBorder,
+                            selectedBorderColor = AuraColors.Accent,
+                        ),
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AuraColors.Accent,
-                            selectedLabelColor = Color.White,
-                            containerColor = AuraColors.DarkSurface,
-                            labelColor = AuraColors.DarkOnSurfaceVariant,
+                            selectedLabelColor = AuraColors.Background,
+                            containerColor = Color.Transparent,
+                            labelColor = AuraColors.ChipText,
                         ),
                     )
                 }
@@ -158,11 +166,17 @@ fun SearchScreen(
                         selected = isSelected,
                         onClick = { viewModel.onLanguageSelected(lang) },
                         label = { Text(lang, fontSize = 12.sp) },
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isSelected,
+                            borderColor = AuraColors.ChipBorder,
+                            selectedBorderColor = AuraColors.Accent,
+                        ),
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF673AB7),
-                            selectedLabelColor = Color.White,
-                            containerColor = AuraColors.DarkSurface,
-                            labelColor = AuraColors.DarkOnSurfaceVariant,
+                            selectedContainerColor = AuraColors.Accent,
+                            selectedLabelColor = AuraColors.Background,
+                            containerColor = Color.Transparent,
+                            labelColor = AuraColors.ChipText,
                         ),
                     )
                 }
@@ -181,7 +195,10 @@ fun SearchScreen(
                     CircularProgressIndicator(color = AuraColors.Accent)
                 }
             } else if (uiState.query.isBlank() && uiState.selectedGenre == null && uiState.selectedLanguage == null) {
-                EmptySearchState()
+                EmptySearchState(
+                    initialArtists = uiState.initialArtists,
+                    onArtistClick = { viewModel.onQueryChanged(it.name) },
+                )
             } else if (uiState.searchResult.songs.isEmpty() && uiState.searchResult.artists.isEmpty() && uiState.searchResult.albums.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -191,7 +208,7 @@ fun SearchScreen(
                 ) {
                     Text(
                         text = "No results found for your search",
-                        color = AuraColors.DarkOnSurfaceVariant,
+                        color = AuraColors.SecondaryText,
                         fontSize = 15.sp,
                     )
                 }
@@ -205,14 +222,17 @@ fun SearchScreen(
                         item {
                             Text(
                                 text = "Artists",
-                                color = Color.White,
+                                color = AuraColors.PrimaryText,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 items(uiState.searchResult.artists) { artist ->
-                                    ArtistItem(artist = artist)
+                                    ArtistItem(
+                                        artist = artist,
+                                        onClick = { viewModel.onQueryChanged(artist.name) },
+                                    )
                                 }
                             }
                         }
@@ -223,7 +243,7 @@ fun SearchScreen(
                         item {
                             Text(
                                 text = "Songs",
-                                color = Color.White,
+                                color = AuraColors.PrimaryText,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -238,7 +258,7 @@ fun SearchScreen(
                         item {
                             Text(
                                 text = "Albums",
-                                color = Color.White,
+                                color = AuraColors.PrimaryText,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -257,30 +277,57 @@ fun SearchScreen(
 }
 
 @Composable
-private fun EmptySearchState() {
+private fun EmptySearchState(
+    initialArtists: List<Artist> = emptyList(),
+    onArtistClick: (Artist) -> Unit = {},
+) {
     Box(
-        modifier = Modifier
-            .fillMaxSize(),
-        contentAlignment = Alignment.Center,
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(top = 24.dp),
+        ) {
+            if (initialArtists.isNotEmpty()) {
+                Text(
+                    text = "Featured Artists",
+                    color = AuraColors.PrimaryText,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp),
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    items(initialArtists) { artist ->
+                        ArtistItem(artist = artist, onClick = { onArtistClick(artist) })
+                    }
+                }
+                Spacer(modifier = Modifier.height(36.dp))
+            }
+
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = null,
-                tint = AuraColors.DarkOnSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(64.dp),
+                tint = AuraColors.SecondaryText.copy(alpha = 0.5f),
+                modifier = Modifier.size(56.dp),
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Explore Music & Catalog",
-                color = Color.White,
+                color = AuraColors.PrimaryText,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Type a track name, select a genre or filter by language",
-                color = AuraColors.DarkOnSurfaceVariant,
+                text = "Type a track name, select an artist, or filter by genre",
+                color = AuraColors.SecondaryText,
                 fontSize = 13.sp,
             )
         }
@@ -297,7 +344,7 @@ private fun SearchSongRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(AuraColors.DarkSurface)
+            .background(AuraColors.Surface)
             .clickable(onClick = onSongClick)
             .padding(12.dp),
     ) {
@@ -305,7 +352,7 @@ private fun SearchSongRow(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(AuraColors.DarkSurfaceVariant),
+                .background(AuraColors.InputBg),
             contentAlignment = Alignment.Center,
         ) {
             if (!song.artworkUrl.isNullOrEmpty()) {
@@ -329,14 +376,14 @@ private fun SearchSongRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = song.title,
-                color = Color.White,
+                color = AuraColors.SurfaceText,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
             )
             Text(
                 text = "${song.artistName} • ${song.genre ?: "Unknown"}",
-                color = AuraColors.DarkOnSurfaceVariant,
+                color = AuraColors.SecondaryText,
                 fontSize = 12.sp,
                 maxLines = 1,
             )
@@ -348,29 +395,36 @@ private fun SearchSongRow(
             modifier = Modifier
                 .size(36.dp)
                 .clip(CircleShape)
-                .background(AuraColors.Accent.copy(alpha = 0.2f)),
+                .background(AuraColors.ButtonBg),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = "Play",
-                tint = AuraColors.Accent,
+                tint = AuraColors.ButtonContent,
             )
         }
     }
 }
 
 @Composable
-private fun ArtistItem(artist: Artist) {
+private fun ArtistItem(
+    artist: Artist,
+    onClick: () -> Unit = {},
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(84.dp),
+        modifier = Modifier
+            .width(84.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable { onClick() }
+            .padding(4.dp),
     ) {
         Box(
             modifier = Modifier
                 .size(72.dp)
                 .clip(CircleShape)
-                .background(AuraColors.DarkSurface),
+                .background(AuraColors.Surface),
             contentAlignment = Alignment.Center,
         ) {
             if (!artist.imageUrl.isNullOrEmpty()) {
@@ -392,7 +446,7 @@ private fun ArtistItem(artist: Artist) {
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = artist.name,
-            color = Color.White,
+            color = AuraColors.SurfaceText,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -409,7 +463,7 @@ private fun AlbumItem(album: Album) {
             modifier = Modifier
                 .size(100.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(AuraColors.DarkSurface),
+                .background(AuraColors.Surface),
             contentAlignment = Alignment.Center,
         ) {
             if (!album.artworkUrl.isNullOrEmpty()) {
@@ -431,10 +485,11 @@ private fun AlbumItem(album: Album) {
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = album.title,
-            color = Color.White,
+            color = AuraColors.SurfaceText,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
         )
     }
 }
+

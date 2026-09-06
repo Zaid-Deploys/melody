@@ -56,10 +56,11 @@ class AdminViewModel @Inject constructor(
         genre: String?,
         language: String?,
         audioFile: File,
+        artworkFile: File? = null,
     ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isUploading = true, uploadSuccessMessage = null, error = null) }
-            val result = adminRepository.uploadSong(title, artistId, genre, language, audioFile)
+            val result = adminRepository.uploadSong(title, artistId, genre, language, audioFile, artworkFile)
             if (result.isSuccess) {
                 val song = result.getOrThrow()
                 _uiState.update {

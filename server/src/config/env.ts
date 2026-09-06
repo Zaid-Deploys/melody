@@ -16,8 +16,20 @@ const envSchema = z.object({
 
   STORAGE_PROVIDER: z
     .enum(['aws', 's3', 'local'])
-    .default('local')
-    .transform((val) => (val === 's3' ? 'aws' : val)),
+    .optional()
+    .transform((val) => {
+      console.log(`[Config] STORAGE_PROVIDER env value: "${val}"`);
+      console.log(`[Config] AWS_S3_BUCKET present: ${!!process.env.AWS_S3_BUCKET}`);
+
+      if (val === 's3' || val === 'aws') return 'aws';
+      if (val === 'local') return 'local';
+
+      if (process.env.AWS_S3_BUCKET || process.env.AWS_ACCESS_KEY_ID) {
+        console.log('[Config] Auto-selecting "aws" provider due to AWS env vars');
+        return 'aws';
+      }
+      return 'local';
+    }),
 
   // Comma-separated list of origins the Android app (or a future web client)
   // is allowed to call this API from. Empty in development, since the

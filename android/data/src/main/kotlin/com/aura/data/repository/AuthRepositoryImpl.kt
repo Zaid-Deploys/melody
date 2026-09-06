@@ -5,6 +5,7 @@ import com.aura.core.network.AuraTokenStore
 import com.aura.core.network.dto.LoginRequest
 import com.aura.core.network.dto.LogoutRequest
 import com.aura.core.network.dto.RegisterRequest
+import com.aura.core.network.dto.toUserFacingMessage
 import com.aura.data.mapper.toDomain
 import com.aura.domain.model.AuthState
 import com.aura.domain.model.User
@@ -65,7 +66,7 @@ class AuthRepositoryImpl @Inject constructor(
             role = auth.user.role,
         )
         auth.user.toDomain()
-    }
+    }.recoverCatching { throw Exception(it.toUserFacingMessage()) }
 
     override suspend fun login(email: String, password: String): Result<User> = runCatching {
         val response = api.login(LoginRequest(email, password))
@@ -79,7 +80,7 @@ class AuthRepositoryImpl @Inject constructor(
             role = auth.user.role,
         )
         auth.user.toDomain()
-    }
+    }.recoverCatching { throw Exception(it.toUserFacingMessage()) }
 
     override suspend fun logout() {
         try {
@@ -94,3 +95,4 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 }
+

@@ -55,31 +55,16 @@ fun DownloadsScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        AuraColors.DarkSurfaceVariant,
-                        AuraColors.DarkBackground,
-                    )
-                )
-            )
+            .background(AuraColors.Background)
             .padding(16.dp),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Header Title
             Text(
                 text = "Downloads",
-                color = Color.White,
+                color = AuraColors.PrimaryText,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // Storage Stats Card
-            StorageHeaderCard(
-                trackCount = uiState.downloads.size,
-                totalSizeBytes = uiState.totalSizeBytes,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -112,58 +97,6 @@ fun DownloadsScreen(
 }
 
 @Composable
-private fun StorageHeaderCard(
-    trackCount: Int,
-    totalSizeBytes: Long,
-) {
-    val formattedSize = formatFileSize(totalSizeBytes)
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(AuraColors.DarkSurface)
-            .padding(16.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(AuraColors.Accent.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.DownloadDone,
-                    contentDescription = null,
-                    tint = AuraColors.Accent,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "$trackCount Tracks Offline",
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = "Occupying $formattedSize of local storage",
-                    color = AuraColors.DarkOnSurfaceVariant,
-                    fontSize = 13.sp,
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun DownloadedSongRow(
     item: DownloadItem,
     onPlayClick: () -> Unit,
@@ -174,7 +107,7 @@ private fun DownloadedSongRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(AuraColors.DarkSurface.copy(alpha = 0.6f))
+            .background(AuraColors.Surface)
             .clickable { onPlayClick() }
             .padding(12.dp),
     ) {
@@ -193,13 +126,13 @@ private fun DownloadedSongRow(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(AuraColors.DarkSurfaceVariant),
+                    .background(AuraColors.InputBg),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Default.PlayArrow,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = AuraColors.Accent,
                 )
             }
         }
@@ -209,7 +142,7 @@ private fun DownloadedSongRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.title,
-                color = Color.White,
+                color = AuraColors.SurfaceText,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -217,8 +150,8 @@ private fun DownloadedSongRow(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "${item.artistName} • ${formatFileSize(item.fileSizeBytes)}",
-                color = AuraColors.DarkOnSurfaceVariant,
+                text = item.artistName,
+                color = AuraColors.SecondaryText,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -229,7 +162,7 @@ private fun DownloadedSongRow(
             Icon(
                 imageVector = Icons.Default.Delete,
                 contentDescription = "Delete Download",
-                tint = AuraColors.DarkOnSurfaceVariant,
+                tint = AuraColors.SecondaryText,
             )
         }
     }
@@ -247,25 +180,26 @@ private fun EmptyDownloadsState() {
             Icon(
                 imageVector = Icons.Default.FolderZip,
                 contentDescription = null,
-                tint = AuraColors.DarkOnSurfaceVariant.copy(alpha = 0.5f),
+                tint = AuraColors.SecondaryText.copy(alpha = 0.5f),
                 modifier = Modifier.size(64.dp),
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "No Downloads Yet",
-                color = Color.White,
+                color = AuraColors.PrimaryText,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Songs you download will appear here for offline playback.",
-                color = AuraColors.DarkOnSurfaceVariant,
+                color = AuraColors.SecondaryText,
                 fontSize = 14.sp,
             )
         }
     }
 }
+
 
 private fun formatFileSize(bytes: Long): String {
     if (bytes <= 0) return "0 MB"

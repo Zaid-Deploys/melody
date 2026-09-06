@@ -41,6 +41,11 @@ fun AuraNavHost(
                         launchSingleTop = true
                     }
                 },
+                onSignUpClick = {
+                    navController.navigate(AuraRoutes.REGISTER) {
+                        launchSingleTop = true
+                    }
+                },
             )
         }
         composable(AuraRoutes.REGISTER) {
@@ -123,10 +128,16 @@ fun AuraNavHost(
         }
         composable("${AuraRoutes.PLAYER}/{songId}") { backStackEntry ->
             val songId = backStackEntry.arguments?.getString("songId")
-            PlayerScreen(songId = songId)
+            PlayerScreen(
+                songId = songId,
+                onBackClick = { navController.popBackStack() },
+            )
         }
         composable(AuraRoutes.PLAYER) {
-            PlayerScreen(songId = null)
+            PlayerScreen(
+                songId = null,
+                onBackClick = { navController.popBackStack() },
+            )
         }
     }
 }

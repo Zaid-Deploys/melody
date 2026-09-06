@@ -29,9 +29,11 @@ COPY package*.json ./
 RUN npm ci --only=production && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
+COPY drizzle ./drizzle
 
-# Create storage directory for local fallback storage if used
-RUN mkdir -p /app/storage && chown -R aura:nodejs /app/storage
+# Create storage directories for local fallback storage if used
+RUN mkdir -p /app/storage /app/local-music-storage && \
+    chown -R aura:nodejs /app/storage /app/local-music-storage
 
 USER aura
 

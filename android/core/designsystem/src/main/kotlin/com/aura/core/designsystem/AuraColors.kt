@@ -3,33 +3,27 @@ package com.aura.core.designsystem
 import androidx.compose.ui.graphics.Color
 
 /**
- * AURA's own visual identity (Section 26 of the spec) — deliberately not a
- * Spotify reskin (no black + green). The accent is a deep violet-indigo,
- * chosen to feel premium and calm rather than loud, with warm (not clinical
- * blue-grey) neutrals for surfaces. Dark theme is the primary design target
- * since Section 26 calls for "dark-mode friendly"; light theme is a
- * straightforward inversion of the same palette.
+ * AURA's color palette:
+ * All accents, active states, buttons, FABs, sliders, search icons, tab indicators,
+ * and badges use bright orange #FF8C1A.
+ * Screen and card backgrounds remain dark/near-black (#121016 / #1B1820).
  */
 object AuraColors {
-    // Core brand accent — a deep violet-indigo, used for primary actions,
-    // active nav states, and the "now playing" accent.
-    val Accent = Color(0xFF7C6AF0)
-    val AccentDark = Color(0xFF9C8CFF) // brighter variant for contrast on dark surfaces
-    val AccentContainer = Color(0xFF2A2350)
+    // Brand Accent — #FF8C1A (bright orange)
+    val Accent = Color(0xFFFF8C1A)
+    val AccentDark = Color(0xFFFF8C1A)
+    val AccentContainer = Color(0xFF3B1E05)
 
-    // A warm secondary used sparingly for likes/highlights — distinct from
-    // the primary accent so "liked" state reads clearly against active-nav state.
-    val Secondary = Color(0xFFE8A64C)
+    // Warm secondary accent for highlights / likes
+    val Secondary = Color(0xFFFF8C1A)
 
-    // Dark theme surfaces — warm near-black, not pure #000000 (which crushes
-    // album artwork contrast) and not cold blue-grey.
+    // Screen & surface neutrals — UNTOUCHED (dark / warm near-black)
     val DarkBackground = Color(0xFF121016)
     val DarkSurface = Color(0xFF1B1820)
     val DarkSurfaceVariant = Color(0xFF25212C)
     val DarkOnBackground = Color(0xFFEDEAF5)
     val DarkOnSurfaceVariant = Color(0xFFB4AFC2)
 
-    // Light theme surfaces — warm off-white, not clinical pure white.
     val LightBackground = Color(0xFFFBF9FF)
     val LightSurface = Color(0xFFF3F0FA)
     val LightSurfaceVariant = Color(0xFFE7E2F2)
@@ -37,4 +31,23 @@ object AuraColors {
     val LightOnSurfaceVariant = Color(0xFF4B4658)
 
     val Error = Color(0xFFE0637A)
+
+    // Aliases mapped to theme & screen elements
+    val Background = DarkBackground
+    val Surface = DarkSurface
+    val InputBg = DarkSurfaceVariant
+    val PrimaryText = DarkOnBackground
+    val SecondaryText = DarkOnSurfaceVariant
+    val SurfaceText = DarkOnBackground
+    val DividerBorder = DarkSurfaceVariant
+    val InactiveIcon = DarkOnSurfaceVariant
+
+    // Interactive button & accent tokens — #FF8C1A (bright orange)
+    val ButtonBg = Color(0xFFFF8C1A)
+    val ButtonContent = Color(0xFF2B1400) // High contrast dark text on bright orange button
+    val ChipBorder = DarkSurfaceVariant
+    val ChipText = DarkOnBackground
 }
+
+
+

@@ -1,6 +1,7 @@
 package com.aura.data.repository
 
 import com.aura.core.network.AuraApiService
+import com.aura.core.network.AuraApiBaseUrl
 import com.aura.core.network.CreatePlaylistRequest
 import com.aura.data.mapper.toDomain
 import com.aura.domain.model.Playlist
@@ -10,11 +11,12 @@ import javax.inject.Inject
 
 class LibraryRepositoryImpl @Inject constructor(
     private val apiService: AuraApiService,
+    private val baseUrl: AuraApiBaseUrl,
 ) : LibraryRepository {
 
     override suspend fun getLikedSongs(): Result<List<Song>> = runCatching {
         val response = apiService.getLikedSongs()
-        response.data.songs.map { it.toDomain() }
+        response.data.songs.map { it.toDomain(baseUrl.value) }
     }
 
     override suspend fun likeSong(songId: String): Result<Boolean> = runCatching {
@@ -40,7 +42,7 @@ class LibraryRepositoryImpl @Inject constructor(
     override suspend fun getPlaylistDetails(id: String): Result<com.aura.domain.model.PlaylistDetails> = runCatching {
         val response = apiService.getPlaylistDetails(id)
         val playlist = response.data.playlist.toDomain(songCount = response.data.songs.size)
-        val songs = response.data.songs.map { it.toDomain() }
+        val songs = response.data.songs.map { it.toDomain(baseUrl.value) }
         com.aura.domain.model.PlaylistDetails(playlist, songs)
     }
 }

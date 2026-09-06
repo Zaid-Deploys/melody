@@ -15,7 +15,9 @@ data class SongDto(
     val id: String,
     val title: String,
     val artistId: String,
+    val artistName: String? = null,
     val albumId: String? = null,
+
     val genre: String? = null,
     val language: String? = null,
     val durationMs: Int,

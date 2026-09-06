@@ -3,6 +3,7 @@ package com.aura.data.repository
 import com.aura.core.network.AlbumDto
 import com.aura.core.network.ArtistDto
 import com.aura.core.network.AuraApiService
+import com.aura.core.network.AuraApiBaseUrl
 import com.aura.data.mapper.toDomain
 import com.aura.domain.model.Album
 import com.aura.domain.model.Artist
@@ -12,6 +13,7 @@ import javax.inject.Inject
 
 class SearchRepositoryImpl @Inject constructor(
     private val apiService: AuraApiService,
+    private val baseUrl: AuraApiBaseUrl,
 ) : SearchRepository {
 
     override suspend fun search(
@@ -26,23 +28,28 @@ class SearchRepositoryImpl @Inject constructor(
         )
 
         SearchResult(
-            songs = response.data.songs.map { it.toDomain() },
-            artists = response.data.artists.map { it.toDomain() },
-            albums = response.data.albums.map { it.toDomain() },
+            songs = response.data.songs.map { it.toDomain(baseUrl.value) },
+            artists = response.data.artists.map { it.toDomain(baseUrl.value) },
+            albums = response.data.albums.map { it.toDomain(baseUrl.value) },
         )
+    }
+
+    override suspend fun getArtists(): Result<List<Artist>> = runCatching {
+        val response = apiService.getArtists()
+        response.data.artists.map { it.toDomain(baseUrl.value) }
     }
 }
 
-private fun ArtistDto.toDomain() = Artist(
+private fun ArtistDto.toDomain(baseUrl: String) = Artist(
     id = id,
     name = name,
-    imageUrl = imageKey,
+    imageUrl = if (imageKey != null) "${baseUrl.removeSuffix("/")}/api/v1/artists/$id/image" else null,
 )
 
-private fun AlbumDto.toDomain() = Album(
+private fun AlbumDto.toDomain(baseUrl: String) = Album(
     id = id,
     title = title,
     artistId = artistId,
-    artworkUrl = artworkKey,
+    artworkUrl = if (artworkKey != null) "${baseUrl.removeSuffix("/")}/api/v1/albums/$id/artwork" else null,
     releaseYear = releaseYear,
 )

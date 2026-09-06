@@ -126,6 +126,7 @@ interface AuraApiService {
         @Part("genre") genre: RequestBody?,
         @Part("language") language: RequestBody?,
         @Part audio: MultipartBody.Part,
+        @Part artwork: MultipartBody.Part? = null,
     ): ApiResponse<SongDto>
 
     // ---- Search ----
@@ -187,6 +188,9 @@ data class AdminStatsResponse(
     val totalAlbums: Int,
     val totalUsers: Int,
     val totalStorageBytes: Long,
+    val storageProvider: String? = null,
+    val awsBucket: String? = null,
+    val awsKeysPresent: Boolean? = null,
 )
 
 @kotlinx.serialization.Serializable

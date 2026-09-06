@@ -1,5 +1,6 @@
 package com.aura.core.network
 
+import android.util.Log
 import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject
@@ -14,13 +15,20 @@ import javax.inject.Inject
  */
 class AuraAuthInterceptor @Inject constructor(
     private val tokenProvider: AuraTokenProvider,
+    private val baseUrl: AuraApiBaseUrl,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val token = tokenProvider.currentAccessToken()
-        val authorized = if (token != null) {
+        
+        val isAuraRequest = request.url.toString().startsWith(baseUrl.value)
+        val alreadyHasToken = request.url.queryParameter("token") != null
+        
+        val authorized = if (token != null && isAuraRequest && !alreadyHasToken) {
+            Log.d("AuraAuth", "Adding Bearer token to ${request.url}")
             request.newBuilder().addHeader("Authorization", "Bearer $token").build()
         } else {
+            if (alreadyHasToken) Log.d("AuraAuth", "Request already has token query param")
             request
         }
         return chain.proceed(authorized)

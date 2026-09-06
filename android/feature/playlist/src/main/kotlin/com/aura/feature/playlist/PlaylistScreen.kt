@@ -64,14 +64,7 @@ fun PlaylistScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        AuraColors.DarkSurfaceVariant,
-                        AuraColors.DarkBackground,
-                    )
-                )
-            ),
+            .background(AuraColors.Background),
     ) {
         Column(
             modifier = Modifier
@@ -84,13 +77,13 @@ fun PlaylistScreen(
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Back",
-                        tint = Color.White,
+                        tint = AuraColors.PrimaryText,
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Playlist Details",
-                    color = Color.White,
+                    color = AuraColors.PrimaryText,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -129,7 +122,7 @@ fun PlaylistScreen(
                         modifier = Modifier
                             .size(120.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(AuraColors.Accent.copy(alpha = 0.2f)),
+                            .background(AuraColors.Surface),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -144,7 +137,7 @@ fun PlaylistScreen(
 
                     Text(
                         text = playlist?.title ?: "Untitled Playlist",
-                        color = Color.White,
+                        color = AuraColors.PrimaryText,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                     )
@@ -153,7 +146,7 @@ fun PlaylistScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = playlist.description.orEmpty(),
-                            color = AuraColors.DarkOnSurfaceVariant,
+                            color = AuraColors.SecondaryText,
                             fontSize = 13.sp,
                         )
                     }
@@ -179,7 +172,7 @@ fun PlaylistScreen(
                     ) {
                         Text(
                             text = "This playlist is empty",
-                            color = AuraColors.DarkOnSurfaceVariant,
+                            color = AuraColors.SecondaryText,
                             fontSize = 14.sp,
                         )
                     }
@@ -213,13 +206,13 @@ private fun PlaylistSongRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(AuraColors.DarkSurface)
+            .background(AuraColors.Surface)
             .clickable(onClick = onSongClick)
             .padding(12.dp),
     ) {
         Text(
             text = "$index",
-            color = AuraColors.DarkOnSurfaceVariant,
+            color = AuraColors.SecondaryText,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.width(28.dp),
@@ -229,7 +222,7 @@ private fun PlaylistSongRow(
             modifier = Modifier
                 .size(44.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(AuraColors.DarkSurfaceVariant),
+                .background(AuraColors.InputBg),
             contentAlignment = Alignment.Center,
         ) {
             if (!song.artworkUrl.isNullOrEmpty()) {
@@ -253,14 +246,14 @@ private fun PlaylistSongRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = song.title,
-                color = Color.White,
+                color = AuraColors.SurfaceText,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
             )
             Text(
                 text = song.artistName,
-                color = AuraColors.DarkOnSurfaceVariant,
+                color = AuraColors.SecondaryText,
                 fontSize = 12.sp,
                 maxLines = 1,
             )
@@ -270,13 +263,13 @@ private fun PlaylistSongRow(
             modifier = Modifier
                 .size(36.dp)
                 .clip(CircleShape)
-                .background(AuraColors.Accent.copy(alpha = 0.2f)),
+                .background(AuraColors.ButtonBg),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = "Play",
-                tint = AuraColors.Accent,
+                tint = AuraColors.ButtonContent,
             )
         }
     }

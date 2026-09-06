@@ -11,6 +11,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.aura.app.navigation.AuraBottomBar
 import com.aura.app.navigation.AuraDestination
 import com.aura.app.navigation.AuraNavHost
@@ -25,7 +28,7 @@ import javax.inject.Inject
 /**
  * Single-activity host. Observes [AuthRepository.authState] to decide
  * whether to show the auth flow or the main app shell. Bottom bar and
- * mini player are hidden when not authenticated.
+ * mini player are hidden when not authenticated or when on full PlayerScreen.
  *
  * [MainViewModel] supplies live [NowPlayingUiState] from [AuraQueueManager]
  * so the [MiniPlayerBar] reflects real ExoPlayer state (Phase 8).
@@ -59,6 +62,10 @@ private fun AuraApp(
 
     val isAuthenticated = authState is AuthState.Authenticated
 
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val isPlayerRoute = currentRoute?.startsWith(AuraRoutes.PLAYER) == true
+
     // When auth state changes, navigate to the right destination
     LaunchedEffect(isAuthenticated) {
         if (isAuthenticated) {
@@ -68,7 +75,8 @@ private fun AuraApp(
                 launchSingleTop = true
             }
         } else if (authState is AuthState.Unauthenticated) {
-            // Logged out → go to login, clear main app back stack
+            // Logged out → stop playback & notification, go to login, clear main app back stack
+            mainViewModel.stopPlayback()
             navController.navigate(AuraRoutes.LOGIN) {
                 popUpTo(0) { inclusive = true }
                 launchSingleTop = true
@@ -78,7 +86,7 @@ private fun AuraApp(
 
     Scaffold(
         bottomBar = {
-            if (isAuthenticated) {
+            if (isAuthenticated && !isPlayerRoute) {
                 Column {
                     MiniPlayerBar(
                         state = nowPlaying,
@@ -93,7 +101,7 @@ private fun AuraApp(
         AuraNavHost(
             navController = navController,
             isAuthenticated = isAuthenticated,
-            innerPadding = innerPadding,
+            innerPadding = if (isPlayerRoute) PaddingValues(0.dp) else innerPadding,
             onPlaySong = mainViewModel::playPause, // placeholder; real routing via PlayerViewModel
         )
     }

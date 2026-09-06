@@ -25,11 +25,13 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   }
 
   if (err instanceof ZodError) {
+    const issues = err.issues.map((i) => `${i.path.join('.') || 'body'}: ${i.message}`).join('; ');
     res.status(400).json({
-      error: { message: 'Validation failed', code: 'VALIDATION_ERROR', details: err.flatten() },
+      error: { message: `Validation failed: ${issues}`, code: 'VALIDATION_ERROR', details: err.flatten() },
     });
     return;
   }
+
 
   logger.error('Unhandled error', {
     path: req.path,

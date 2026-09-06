@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -30,6 +29,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -43,8 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,14 +68,7 @@ fun LibraryScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        AuraColors.DarkSurfaceVariant,
-                        AuraColors.DarkBackground,
-                    )
-                )
-            )
+            .background(AuraColors.Background)
             .padding(16.dp),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -89,7 +80,7 @@ fun LibraryScreen(
             ) {
                 Text(
                     text = "Your Library",
-                    color = Color.White,
+                    color = AuraColors.PrimaryText,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -98,12 +89,12 @@ fun LibraryScreen(
                     onClick = { showCreateDialog = true },
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(AuraColors.DarkSurface),
+                        .background(AuraColors.ButtonBg),
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = "Create Playlist",
-                        tint = AuraColors.Accent,
+                        tint = AuraColors.ButtonContent,
                     )
                 }
             }
@@ -113,18 +104,28 @@ fun LibraryScreen(
             // Tabs
             TabRow(
                 selectedTabIndex = selectedTab,
-                containerColor = Color.Transparent,
+                containerColor = AuraColors.Background,
                 contentColor = AuraColors.Accent,
             ) {
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    text = { Text("Liked Songs (${uiState.likedSongs.size})") },
+                    text = {
+                        Text(
+                            text = "Liked Songs (${uiState.likedSongs.size})",
+                            color = if (selectedTab == 0) AuraColors.Accent else AuraColors.SecondaryText,
+                        )
+                    },
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    text = { Text("Playlists (${uiState.playlists.size})") },
+                    text = {
+                        Text(
+                            text = "Playlists (${uiState.playlists.size})",
+                            color = if (selectedTab == 1) AuraColors.Accent else AuraColors.SecondaryText,
+                        )
+                    },
                 )
             }
 
@@ -188,7 +189,7 @@ private fun LikedSongRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(AuraColors.DarkSurface.copy(alpha = 0.6f))
+            .background(AuraColors.Surface)
             .clickable { onClick() }
             .padding(12.dp),
     ) {
@@ -206,13 +207,13 @@ private fun LikedSongRow(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(AuraColors.DarkSurfaceVariant),
+                    .background(AuraColors.InputBg),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Default.MusicNote,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = AuraColors.Accent,
                 )
             }
         }
@@ -222,7 +223,7 @@ private fun LikedSongRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = song.title,
-                color = Color.White,
+                color = AuraColors.SurfaceText,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -231,7 +232,7 @@ private fun LikedSongRow(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = song.artistName,
-                color = AuraColors.DarkOnSurfaceVariant,
+                color = AuraColors.SecondaryText,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -241,7 +242,7 @@ private fun LikedSongRow(
         Icon(
             imageVector = Icons.Default.Favorite,
             contentDescription = "Liked",
-            tint = AuraColors.Secondary,
+            tint = AuraColors.Accent,
             modifier = Modifier.size(20.dp),
         )
     }
@@ -254,14 +255,14 @@ private fun PlaylistRow(playlist: Playlist) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(AuraColors.DarkSurface.copy(alpha = 0.6f))
+            .background(AuraColors.Surface)
             .padding(12.dp),
     ) {
         Box(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(AuraColors.Accent.copy(alpha = 0.2f)),
+                .background(AuraColors.InputBg),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -276,7 +277,7 @@ private fun PlaylistRow(playlist: Playlist) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = playlist.title,
-                color = Color.White,
+                color = AuraColors.SurfaceText,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -285,7 +286,7 @@ private fun PlaylistRow(playlist: Playlist) {
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = "${playlist.songCount} tracks ${if (!playlist.description.isNullOrEmpty()) "• ${playlist.description}" else ""}",
-                color = AuraColors.DarkOnSurfaceVariant,
+                color = AuraColors.SecondaryText,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -304,20 +305,20 @@ private fun EmptyLibraryState(title: String, subtitle: String) {
             Icon(
                 imageVector = Icons.Default.MusicNote,
                 contentDescription = null,
-                tint = AuraColors.DarkOnSurfaceVariant.copy(alpha = 0.5f),
+                tint = AuraColors.SecondaryText.copy(alpha = 0.5f),
                 modifier = Modifier.size(64.dp),
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = title,
-                color = Color.White,
+                color = AuraColors.PrimaryText,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = subtitle,
-                color = AuraColors.DarkOnSurfaceVariant,
+                color = AuraColors.SecondaryText,
                 fontSize = 14.sp,
             )
         }
@@ -332,13 +333,24 @@ private fun CreatePlaylistDialog(
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
 
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = AuraColors.Accent,
+        unfocusedBorderColor = AuraColors.DividerBorder,
+        focusedContainerColor = AuraColors.InputBg,
+        unfocusedContainerColor = AuraColors.InputBg,
+        focusedTextColor = AuraColors.PrimaryText,
+        unfocusedTextColor = AuraColors.PrimaryText,
+        focusedLabelColor = AuraColors.Accent,
+        unfocusedLabelColor = AuraColors.SecondaryText,
+    )
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = AuraColors.DarkSurface,
+        containerColor = AuraColors.Surface,
         title = {
             Text(
                 text = "New Playlist",
-                color = Color.White,
+                color = AuraColors.SurfaceText,
                 fontWeight = FontWeight.Bold,
             )
         },
@@ -349,6 +361,7 @@ private fun CreatePlaylistDialog(
                     onValueChange = { title = it },
                     label = { Text("Playlist Title") },
                     singleLine = true,
+                    colors = textFieldColors,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -356,6 +369,7 @@ private fun CreatePlaylistDialog(
                     value = description,
                     onValueChange = { description = it },
                     label = { Text("Description (Optional)") },
+                    colors = textFieldColors,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -366,15 +380,19 @@ private fun CreatePlaylistDialog(
                     if (title.isNotBlank()) onCreate(title.trim(), description.trim().ifEmpty { null })
                 },
                 enabled = title.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = AuraColors.Accent),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AuraColors.ButtonBg,
+                    contentColor = AuraColors.ButtonContent,
+                ),
             ) {
                 Text("Create")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = AuraColors.DarkOnSurfaceVariant)
+                Text("Cancel", color = AuraColors.SecondaryText)
             }
         },
     )
 }
+

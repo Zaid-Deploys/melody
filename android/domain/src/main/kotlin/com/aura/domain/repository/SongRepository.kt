@@ -18,4 +18,6 @@ interface SongRepository {
      * never know or care which.
      */
     suspend fun getStreamUrl(id: String): Result<String>
+
+    suspend fun toggleLike(id: String, shouldLike: Boolean): Result<Boolean>
 }

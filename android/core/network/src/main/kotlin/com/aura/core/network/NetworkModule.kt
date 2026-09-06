@@ -38,13 +38,17 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(authInterceptor: AuraAuthInterceptor): OkHttpClient {
+    fun provideOkHttpClient(
+        authInterceptor: AuraAuthInterceptor,
+        authenticator: AuraTokenAuthenticator,
+    ): OkHttpClient {
         val logging = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BASIC
         }
         return OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
             .addInterceptor(logging)
+            .authenticator(authenticator)
             .build()
     }
 

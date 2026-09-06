@@ -71,6 +71,8 @@ fun AdminScreen(
     var language by remember { mutableStateOf("") }
     var selectedFileUri by remember { mutableStateOf<Uri?>(null) }
     var selectedFileName by remember { mutableStateOf<String?>(null) }
+    var selectedArtworkUri by remember { mutableStateOf<Uri?>(null) }
+    var selectedArtworkName by remember { mutableStateOf<String?>(null) }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
@@ -79,17 +81,17 @@ fun AdminScreen(
         selectedFileName = uri?.lastPathSegment ?: "Audio file selected"
     }
 
+    val artworkPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent(),
+    ) { uri: Uri? ->
+        selectedArtworkUri = uri
+        selectedArtworkName = uri?.lastPathSegment ?: "Cover image selected"
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        AuraColors.DarkSurfaceVariant,
-                        AuraColors.DarkBackground,
-                    )
-                )
-            )
+            .background(AuraColors.Background)
             .padding(16.dp),
     ) {
         Column(
@@ -103,7 +105,7 @@ fun AdminScreen(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(AuraColors.Accent.copy(alpha = 0.2f)),
+                        .background(AuraColors.Surface),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -116,13 +118,13 @@ fun AdminScreen(
                 Column {
                     Text(
                         text = "Admin Catalog Panel",
-                        color = Color.White,
+                        color = AuraColors.PrimaryText,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = "Manage music library & server metrics",
-                        color = AuraColors.DarkOnSurfaceVariant,
+                        color = AuraColors.SecondaryText,
                         fontSize = 13.sp,
                     )
                 }
@@ -152,12 +154,12 @@ fun AdminScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF2E7D32).copy(alpha = 0.3f))
+                        .background(AuraColors.Surface)
                         .padding(14.dp),
                 ) {
                     Text(
                         text = uiState.uploadSuccessMessage!!,
-                        color = Color(0xFFA5D6A7),
+                        color = AuraColors.Accent,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                     )
@@ -183,12 +185,23 @@ fun AdminScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
+            val textFieldColors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = AuraColors.Accent,
+                unfocusedBorderColor = AuraColors.DividerBorder,
+                focusedContainerColor = AuraColors.InputBg,
+                unfocusedContainerColor = AuraColors.InputBg,
+                focusedTextColor = AuraColors.PrimaryText,
+                unfocusedTextColor = AuraColors.PrimaryText,
+                focusedLabelColor = AuraColors.Accent,
+                unfocusedLabelColor = AuraColors.SecondaryText,
+            )
+
             // Track Upload Section
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(AuraColors.DarkSurface)
+                    .background(AuraColors.Surface)
                     .padding(18.dp),
             ) {
                 Column {
@@ -201,7 +214,7 @@ fun AdminScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "Upload Track to Catalog",
-                            color = Color.White,
+                            color = AuraColors.SurfaceText,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -214,18 +227,65 @@ fun AdminScreen(
                         onValueChange = { songTitle = it },
                         label = { Text("Track Title") },
                         singleLine = true,
+                        colors = textFieldColors,
                         modifier = Modifier.fillMaxWidth(),
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
+
+                    val isUuidValid = remember(artistId) {
+                        artistId.isEmpty() || Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$").matches(artistId.trim())
+                    }
 
                     OutlinedTextField(
                         value = artistId,
                         onValueChange = { artistId = it },
                         label = { Text("Artist ID (UUID)") },
                         singleLine = true,
+                        isError = !isUuidValid,
+                        colors = textFieldColors,
+                        supportingText = {
+                            if (!isUuidValid) {
+                                Text(
+                                    text = "Invalid UUID format (${artistId.trim().length}/36 chars). Must match 8-4-4-4-12 format.",
+                                    color = AuraColors.Error,
+                                    fontSize = 11.sp,
+                                )
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                     )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    // Quick-Fill for existing artists
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = { artistId = "b607ffcd-8f34-4e40-a1c1-095a5ad3846b" },
+                            modifier = Modifier.height(32.dp),
+                            shape = RoundedCornerShape(16.dp),
+                        ) {
+                            Text(
+                                text = "✨ Atif Aslam",
+                                fontSize = 11.sp,
+                                color = AuraColors.Accent,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { artistId = "a3c43f49-acf6-4f43-a417-4facb7fe5a80" },
+                            modifier = Modifier.height(32.dp),
+                            shape = RoundedCornerShape(16.dp),
+                        ) {
+                            Text(
+                                text = "✨ Arijit Singh",
+                                fontSize = 11.sp,
+                                color = AuraColors.Accent,
+                            )
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -235,6 +295,7 @@ fun AdminScreen(
                             onValueChange = { genre = it },
                             label = { Text("Genre") },
                             singleLine = true,
+                            colors = textFieldColors,
                             modifier = Modifier.weight(1f),
                         )
                         Spacer(modifier = Modifier.width(10.dp))
@@ -243,13 +304,14 @@ fun AdminScreen(
                             onValueChange = { language = it },
                             label = { Text("Language") },
                             singleLine = true,
+                            colors = textFieldColors,
                             modifier = Modifier.weight(1f),
                         )
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // File Picker Button
+                    // Audio File Picker Button
                     OutlinedButton(
                         onClick = { filePickerLauncher.launch("audio/*") },
                         modifier = Modifier.fillMaxWidth(),
@@ -262,7 +324,27 @@ fun AdminScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = selectedFileName ?: "Select Audio File (.mp3, .flac)",
-                            color = Color.White,
+                            color = AuraColors.SurfaceText,
+                            maxLines = 1,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Song Cover Image Picker Button
+                    OutlinedButton(
+                        onClick = { artworkPickerLauncher.launch("image/*") },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Album,
+                            contentDescription = null,
+                            tint = AuraColors.Accent,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = selectedArtworkName ?: "Select Song Cover Image (.jpg, .png)",
+                            color = AuraColors.SurfaceText,
                             maxLines = 1,
                         )
                     }
@@ -273,30 +355,35 @@ fun AdminScreen(
                     Button(
                         onClick = {
                             if (songTitle.isNotBlank() && artistId.isNotBlank() && selectedFileUri != null) {
-                                val tempFile = copyUriToTempFile(context, selectedFileUri!!)
-                                if (tempFile != null) {
+                                val tempAudioFile = copyUriToTempFile(context, selectedFileUri!!, "upload_audio_", ".mp3")
+                                val tempArtworkFile = selectedArtworkUri?.let { copyUriToTempFile(context, it, "upload_artwork_", ".jpg") }
+                                if (tempAudioFile != null) {
                                     viewModel.uploadSong(
                                         title = songTitle.trim(),
                                         artistId = artistId.trim(),
                                         genre = genre.trim().ifEmpty { null },
                                         language = language.trim().ifEmpty { null },
-                                        audioFile = tempFile,
+                                        audioFile = tempAudioFile,
+                                        artworkFile = tempArtworkFile,
                                     )
                                 }
                             }
                         },
-                        enabled = songTitle.isNotBlank() && artistId.isNotBlank() && selectedFileUri != null && !uiState.isUploading,
-                        colors = ButtonDefaults.buttonColors(containerColor = AuraColors.Accent),
+                        enabled = songTitle.isNotBlank() && artistId.isNotBlank() && isUuidValid && selectedFileUri != null && !uiState.isUploading,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AuraColors.ButtonBg,
+                            contentColor = AuraColors.ButtonContent,
+                        ),
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                     ) {
                         if (uiState.isUploading) {
                             CircularProgressIndicator(
-                                color = Color.White,
+                                color = AuraColors.ButtonContent,
                                 modifier = Modifier.size(22.dp),
                             )
                         } else {
                             Text(
-                                text = "Upload Audio Track",
+                                text = "Upload Track to Catalog",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
                             )
@@ -319,12 +406,28 @@ private fun StatsGrid(stats: AdminStats) {
             StatCard(title = "Albums", value = "${stats.totalAlbums}", icon = Icons.Default.Album, modifier = Modifier.weight(1f))
             StatCard(title = "Users", value = "${stats.totalUsers}", icon = Icons.Default.People, modifier = Modifier.weight(1f))
         }
-        StatCard(
-            title = "Total Catalog Storage",
-            value = formatBytes(stats.totalStorageBytes),
-            icon = Icons.Default.Storage,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatCard(
+                title = "Storage: ${stats.storageProvider.uppercase()}",
+                value = if (stats.awsKeysPresent) "Keys ✅" else "Keys ❌",
+                icon = Icons.Default.Storage,
+                modifier = Modifier.weight(1f),
+            )
+            StatCard(
+                title = "Catalog Size",
+                value = formatBytes(stats.totalStorageBytes),
+                icon = Icons.Default.Storage,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        stats.awsBucket?.let { bucket ->
+            StatCard(
+                title = "AWS Bucket",
+                value = bucket,
+                icon = Icons.Default.CloudUpload,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -338,7 +441,7 @@ private fun StatCard(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(AuraColors.DarkSurface)
+            .background(AuraColors.Surface)
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -346,24 +449,29 @@ private fun StatCard(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(AuraColors.Accent.copy(alpha = 0.15f)),
+                    .background(AuraColors.InputBg),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(imageVector = icon, contentDescription = null, tint = AuraColors.Accent, modifier = Modifier.size(20.dp))
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
-                Text(text = value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(text = title, color = AuraColors.DarkOnSurfaceVariant, fontSize = 12.sp)
+                Text(text = value, color = AuraColors.SurfaceText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(text = title, color = AuraColors.SecondaryText, fontSize = 12.sp)
             }
         }
     }
 }
 
-private fun copyUriToTempFile(context: android.content.Context, uri: Uri): File? {
+private fun copyUriToTempFile(
+    context: android.content.Context,
+    uri: Uri,
+    prefix: String = "upload_",
+    suffix: String = ".mp3",
+): File? {
     return try {
         val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-        val tempFile = File.createTempFile("upload_", ".mp3", context.cacheDir)
+        val tempFile = File.createTempFile(prefix, suffix, context.cacheDir)
         FileOutputStream(tempFile).use { outputStream ->
             inputStream.copyTo(outputStream)
         }

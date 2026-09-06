@@ -19,9 +19,11 @@ android {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":core:common"))
+    implementation(project(":core:network"))
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.session)
     implementation(libs.media3.common)
+    implementation(libs.media3.datasource.okhttp)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 }

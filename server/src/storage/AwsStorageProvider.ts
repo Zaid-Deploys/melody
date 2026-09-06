@@ -23,9 +23,14 @@ export class AwsStorageProvider implements StorageProvider {
     if (!env.AWS_REGION || !env.AWS_S3_BUCKET) {
       throw new Error('AWS_REGION and AWS_S3_BUCKET must be set when STORAGE_PROVIDER=aws');
     }
-    const credentials = env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY
-      ? { accessKeyId: env.AWS_ACCESS_KEY_ID, secretAccessKey: env.AWS_SECRET_ACCESS_KEY }
+    const accessKey = env.AWS_ACCESS_KEY_ID?.trim()?.replace(/^["']|["']$/g, '');
+    const secretKey = env.AWS_SECRET_ACCESS_KEY?.trim()?.replace(/^["']|["']$/g, '');
+    const credentials = accessKey && secretKey
+      ? { accessKeyId: accessKey, secretAccessKey: secretKey }
       : undefined;
+
+    console.log(`[Storage] Initializing AwsStorageProvider for bucket: ${env.AWS_S3_BUCKET} in region: ${env.AWS_REGION} (custom credentials: ${!!credentials})`);
+
     this.client = new S3Client({ region: env.AWS_REGION, credentials });
     this.bucket = env.AWS_S3_BUCKET;
   }
@@ -35,6 +40,8 @@ export class AwsStorageProvider implements StorageProvider {
     data: Buffer | NodeJS.ReadableStream;
     contentType: string;
   }): Promise<UploadResult> {
+    console.log(`[Storage] Uploading to S3: ${params.key} (${params.contentType})`);
+
     let body: Buffer;
     if (Buffer.isBuffer(params.data)) {
       body = params.data;
@@ -46,14 +53,23 @@ export class AwsStorageProvider implements StorageProvider {
       body = Buffer.concat(chunks);
     }
 
-    await this.client.send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: params.key,
-        Body: body,
-        ContentType: params.contentType,
-      }),
-    );
+    try {
+      await this.client.send(
+        new PutObjectCommand({
+          Bucket: this.bucket,
+          Key: params.key,
+          Body: body,
+          ContentType: params.contentType,
+        }),
+      );
+      console.log(`[Storage] Successfully uploaded ${params.key} to S3`);
+    } catch (err: any) {
+      console.error(`[Storage] Failed to upload ${params.key} to S3:`, err?.message || err);
+      if (err?.name === 'SignatureDoesNotMatch' || err?.Code === 'SignatureDoesNotMatch') {
+        console.error('[Storage] CRITICAL: AWS S3 credentials invalid (SignatureDoesNotMatch). Please check AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in .env');
+      }
+      throw err;
+    }
 
     return { key: params.key, sizeBytes: body.byteLength };
   }

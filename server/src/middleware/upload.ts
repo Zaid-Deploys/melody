@@ -25,3 +25,16 @@ export const songUpload = multer({
   { name: 'artwork', maxCount: 1 },
   { name: 'lyrics', maxCount: 1 },
 ]);
+
+export const imageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB ceiling
+  fileFilter: (_req, file, cb) => {
+    if (!file.mimetype.startsWith('image/')) {
+      cb(new Error('Uploaded file must be an image'));
+      return;
+    }
+    cb(null, true);
+  },
+}).single('image');
+

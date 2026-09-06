@@ -67,8 +67,13 @@ class MainViewModel @Inject constructor(
         queueManager.playPause()
     }
 
+    fun stopPlayback() {
+        queueManager.stopAndClear()
+    }
+
     override fun onCleared() {
         mediaController?.release()
         super.onCleared()
     }
 }
+

@@ -6,4 +6,7 @@ data class AdminStats(
     val totalAlbums: Int = 0,
     val totalUsers: Int = 0,
     val totalStorageBytes: Long = 0L,
+    val storageProvider: String = "unknown",
+    val awsBucket: String? = null,
+    val awsKeysPresent: Boolean = false,
 )

@@ -197,3 +197,19 @@ export const playlistSongsRelations = relations(playlistSongs, ({ one }) => ({
   playlist: one(playlists, { fields: [playlistSongs.playlistId], references: [playlists.id] }),
   song: one(songs, { fields: [playlistSongs.songId], references: [songs.id] }),
 }));
+
+export const likesRelations = relations(likes, ({ one }) => ({
+  user: one(users, { fields: [likes.userId], references: [users.id] }),
+  song: one(songs, { fields: [likes.songId], references: [songs.id] }),
+}));
+
+export const historyRelations = relations(history, ({ one }) => ({
+  user: one(users, { fields: [history.userId], references: [users.id] }),
+  song: one(songs, { fields: [history.songId], references: [songs.id] }),
+}));
+
+export const refreshTokensRelations = relations(refreshTokens, ({ one }) => ({
+  user: one(users, { fields: [refreshTokens.userId], references: [users.id] }),
+}));
+
+

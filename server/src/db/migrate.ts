@@ -9,7 +9,7 @@ import { logger } from '../utils/logger.js';
  * Drizzle's own migrations table. Run with `npm run db:migrate`. Safe to
  * run repeatedly — already-applied migrations are skipped.
  */
-async function main() {
+export async function runMigrations() {
   const pool = new Pool({ connectionString: env.DATABASE_URL });
   const db = drizzle(pool);
 
@@ -20,7 +20,11 @@ async function main() {
   await pool.end();
 }
 
-main().catch((err) => {
-  logger.error('Migration failed', { error: err instanceof Error ? err.message : String(err) });
-  process.exit(1);
-});
+// Execute directly if run via CLI script
+if (import.meta.url === `file://${process.argv[1]}`) {
+  runMigrations().catch((err) => {
+    logger.error('Migration failed', { error: err instanceof Error ? err.message : String(err) });
+    process.exit(1);
+  });
+}
+

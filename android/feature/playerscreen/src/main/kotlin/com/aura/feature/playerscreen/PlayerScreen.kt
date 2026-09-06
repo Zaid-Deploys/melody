@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.DownloadDone
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -72,6 +78,7 @@ import com.aura.domain.model.Lyrics
 @Composable
 fun PlayerScreen(
     songId: String? = null,
+    onBackClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: PlayerViewModel = hiltViewModel(),
 ) {
@@ -87,6 +94,7 @@ fun PlayerScreen(
         viewModel.events.collect { event ->
             when (event) {
                 is PlayerEvent.Error -> snackbarHostState.showSnackbar(event.message)
+                is PlayerEvent.Info -> snackbarHostState.showSnackbar(event.message)
             }
         }
     }
@@ -100,15 +108,24 @@ fun PlayerScreen(
                 .padding(horizontal = 24.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Top Bar with Lyrics Toggle
+            // Top Bar with Collapse Button & Lyrics Toggle
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = "Collapse Player",
+                        tint = AuraColors.PrimaryText,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+
                 Text(
                     text = if (showLyricsView) "Synchronized Lyrics" else "Now Playing",
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = AuraColors.SecondaryText,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -117,7 +134,7 @@ fun PlayerScreen(
                     Icon(
                         imageVector = Icons.Default.Subtitles,
                         contentDescription = "Toggle Lyrics",
-                        tint = if (showLyricsView) AuraColors.Accent else Color.White.copy(alpha = 0.6f),
+                        tint = if (showLyricsView) AuraColors.Accent else AuraColors.SecondaryText,
                     )
                 }
             }
@@ -152,7 +169,7 @@ fun PlayerScreen(
                 text = uiState.currentSong?.title ?: "Not playing",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = AuraColors.PrimaryText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -161,7 +178,7 @@ fun PlayerScreen(
                 text = uiState.currentSong?.artistName?.ifBlank { "Unknown Artist" }
                     ?: "Select a track to play",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.65f),
+                color = AuraColors.SecondaryText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -180,11 +197,16 @@ fun PlayerScreen(
             // Playback controls
             PlaybackControls(
                 isPlaying = uiState.isPlaying,
+                isLiked = uiState.currentSong?.isLiked ?: false,
+                isDownloaded = uiState.isDownloaded,
+                isDownloading = uiState.isDownloading,
                 shuffleMode = uiState.shuffleMode,
                 onPlayPause = viewModel::playPause,
                 onSkipNext = viewModel::skipNext,
                 onSkipPrevious = viewModel::skipPrevious,
                 onToggleShuffle = viewModel::toggleShuffle,
+                onToggleLike = viewModel::toggleLike,
+                onToggleDownload = viewModel::toggleDownload,
             )
         }
 
@@ -216,7 +238,7 @@ private fun SynchronizedLyricsView(
         ) {
             Text(
                 text = "No synchronized lyrics available",
-                color = Color.White.copy(alpha = 0.6f),
+                color = AuraColors.SecondaryText,
                 fontSize = 15.sp,
             )
         }
@@ -231,7 +253,7 @@ private fun SynchronizedLyricsView(
                 val isActive = index == activeIndex
                 Text(
                     text = line.text,
-                    color = if (isActive) AuraColors.Accent else Color.White.copy(alpha = 0.45f),
+                    color = if (isActive) AuraColors.Accent else AuraColors.SecondaryText,
                     fontSize = if (isActive) 22.sp else 16.sp,
                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                     textAlign = TextAlign.Center,
@@ -251,7 +273,7 @@ private fun SynchronizedLyricsView(
         ) {
             Text(
                 text = lyrics.rawText,
-                color = Color.White.copy(alpha = 0.85f),
+                color = AuraColors.PrimaryText,
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center,
             )
@@ -279,8 +301,8 @@ private fun AmbientBackground(artworkUrl: String?) {
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color(0xCC0D0D14),
-                            Color(0xF20D0D14),
+                            AuraColors.Background.copy(alpha = 0.85f),
+                            AuraColors.Background.copy(alpha = 0.98f),
                         ),
                     ),
                 ),
@@ -315,14 +337,8 @@ private fun ArtworkCard(
             .aspectRatio(1f)
             .scale(pulseScale)
             .clip(RoundedCornerShape(24.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        Color(0xFF2D1B4E),
-                        Color(0xFF1B264F),
-                    ),
-                ),
-            ),
+            .background(AuraColors.Surface)
+            .border(2.dp, AuraColors.DividerBorder, RoundedCornerShape(24.dp)),
         contentAlignment = Alignment.Center,
     ) {
         if (artworkUrl != null) {
@@ -336,7 +352,7 @@ private fun ArtworkCard(
             Icon(
                 imageVector = Icons.Rounded.MusicNote,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.35f),
+                tint = AuraColors.SecondaryText,
                 modifier = Modifier.size(96.dp),
             )
         }
@@ -380,7 +396,7 @@ private fun SeekBar(
             colors = SliderDefaults.colors(
                 thumbColor = AuraColors.Accent,
                 activeTrackColor = AuraColors.Accent,
-                inactiveTrackColor = Color.White.copy(alpha = 0.2f),
+                inactiveTrackColor = AuraColors.DividerBorder,
             ),
         )
         Row(
@@ -390,12 +406,12 @@ private fun SeekBar(
             Text(
                 text = formatMs(currentMs),
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.6f),
+                color = AuraColors.SecondaryText,
             )
             Text(
                 text = formatMs(durationMs),
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.6f),
+                color = AuraColors.SecondaryText,
             )
         }
     }
@@ -404,11 +420,16 @@ private fun SeekBar(
 @Composable
 private fun PlaybackControls(
     isPlaying: Boolean,
+    isLiked: Boolean,
+    isDownloaded: Boolean,
+    isDownloading: Boolean,
     shuffleMode: com.aura.player.ShuffleMode,
     onPlayPause: () -> Unit,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
     onToggleShuffle: () -> Unit,
+    onToggleLike: () -> Unit,
+    onToggleDownload: () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -421,9 +442,9 @@ private fun PlaybackControls(
                     imageVector = Icons.Rounded.Shuffle,
                     contentDescription = "Shuffle",
                     tint = when (shuffleMode) {
-                        com.aura.player.ShuffleMode.OFF -> Color.White.copy(alpha = 0.4f)
+                        com.aura.player.ShuffleMode.OFF -> AuraColors.SecondaryText
                         com.aura.player.ShuffleMode.STANDARD -> AuraColors.Accent
-                        com.aura.player.ShuffleMode.SMART -> Color(0xFFFFD700) // Gold for Smart Shuffle
+                        com.aura.player.ShuffleMode.SMART -> AuraColors.Accent
                     },
                     modifier = Modifier.size(24.dp),
                 )
@@ -432,7 +453,7 @@ private fun PlaybackControls(
                         modifier = Modifier
                             .size(6.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFFFD700))
+                            .background(AuraColors.Accent)
                             .align(Alignment.TopEnd),
                     )
                 }
@@ -443,7 +464,7 @@ private fun PlaybackControls(
             Icon(
                 imageVector = Icons.Rounded.SkipPrevious,
                 contentDescription = "Previous",
-                tint = Color.White,
+                tint = AuraColors.PrimaryText,
                 modifier = Modifier.size(36.dp),
             )
         }
@@ -452,14 +473,14 @@ private fun PlaybackControls(
             modifier = Modifier
                 .size(64.dp)
                 .clip(CircleShape)
-                .background(AuraColors.Accent)
+                .background(AuraColors.ButtonBg)
                 .clickable(onClick = onPlayPause),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                 contentDescription = if (isPlaying) "Pause" else "Play",
-                tint = Color.White,
+                tint = AuraColors.ButtonContent,
                 modifier = Modifier.size(36.dp),
             )
         }
@@ -468,12 +489,36 @@ private fun PlaybackControls(
             Icon(
                 imageVector = Icons.Rounded.SkipNext,
                 contentDescription = "Next",
-                tint = Color.White,
+                tint = AuraColors.PrimaryText,
                 modifier = Modifier.size(36.dp),
             )
         }
 
-        Spacer(modifier = Modifier.size(24.dp))
+        IconButton(onClick = onToggleLike) {
+            Icon(
+                imageVector = if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                contentDescription = if (isLiked) "Unlike" else "Like",
+                tint = if (isLiked) AuraColors.Accent else AuraColors.SecondaryText,
+                modifier = Modifier.size(28.dp),
+            )
+        }
+
+        IconButton(onClick = onToggleDownload) {
+            if (isDownloading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    color = AuraColors.Accent,
+                    strokeWidth = 2.dp,
+                )
+            } else {
+                Icon(
+                    imageVector = if (isDownloaded) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
+                    contentDescription = if (isDownloaded) "Downloaded" else "Download",
+                    tint = if (isDownloaded) AuraColors.Accent else AuraColors.SecondaryText,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+        }
     }
 }
 

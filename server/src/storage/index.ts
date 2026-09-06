@@ -18,6 +18,7 @@ let cached: StorageProvider | null = null;
  */
 export function getStorageProvider(): StorageProvider {
   if (cached) return cached;
+  console.log(`[Storage] Resolving provider. STORAGE_PROVIDER env: ${env.STORAGE_PROVIDER}`);
   cached = env.STORAGE_PROVIDER === 'aws' ? new AwsStorageProvider() : new LocalStorageProvider();
   return cached;
 }

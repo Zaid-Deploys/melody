@@ -16,6 +16,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
+    "db:sync-s3": "tsx scripts/sync-local-to-s3.ts",
+    "db:add-artist": "tsx scripts/add-artist.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

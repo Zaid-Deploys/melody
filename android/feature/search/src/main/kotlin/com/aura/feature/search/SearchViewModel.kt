@@ -15,10 +15,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+import com.aura.domain.model.Artist
+
 data class SearchUiState(
     val query: String = "",
     val selectedGenre: String? = null,
     val selectedLanguage: String? = null,
+    val initialArtists: List<Artist> = emptyList(),
     val searchResult: SearchResult = SearchResult(),
     val isLoading: Boolean = false,
     val error: String? = null,
@@ -37,12 +40,19 @@ class SearchViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            loadInitialArtists()
             searchQuery
                 .debounce(300L)
                 .distinctUntilChanged()
                 .collect { query ->
                     executeSearch(query, _uiState.value.selectedGenre, _uiState.value.selectedLanguage)
                 }
+        }
+    }
+
+    private suspend fun loadInitialArtists() {
+        searchRepository.getArtists().onSuccess { artists ->
+            _uiState.update { it.copy(initialArtists = artists) }
         }
     }
 

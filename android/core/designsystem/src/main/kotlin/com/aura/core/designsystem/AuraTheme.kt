@@ -13,12 +13,12 @@ import androidx.compose.runtime.Composable
  * are real design decisions now, not Material3 defaults left untouched.
  */
 private val AuraDarkColors = darkColorScheme(
-    primary = AuraColors.AccentDark,
-    onPrimary = AuraColors.DarkBackground,
+    primary = AuraColors.Accent,
+    onPrimary = AuraColors.ButtonContent,
     primaryContainer = AuraColors.AccentContainer,
     onPrimaryContainer = AuraColors.DarkOnBackground,
     secondary = AuraColors.Secondary,
-    onSecondary = AuraColors.DarkBackground,
+    onSecondary = AuraColors.ButtonContent,
     background = AuraColors.DarkBackground,
     onBackground = AuraColors.DarkOnBackground,
     surface = AuraColors.DarkSurface,
@@ -30,11 +30,11 @@ private val AuraDarkColors = darkColorScheme(
 
 private val AuraLightColors = lightColorScheme(
     primary = AuraColors.Accent,
-    onPrimary = AuraColors.LightBackground,
+    onPrimary = AuraColors.ButtonContent,
     primaryContainer = AuraColors.AccentContainer,
     onPrimaryContainer = AuraColors.DarkOnBackground,
     secondary = AuraColors.Secondary,
-    onSecondary = AuraColors.LightBackground,
+    onSecondary = AuraColors.ButtonContent,
     background = AuraColors.LightBackground,
     onBackground = AuraColors.LightOnBackground,
     surface = AuraColors.LightSurface,
