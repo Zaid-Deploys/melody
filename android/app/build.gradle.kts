@@ -19,7 +19,7 @@ android {
 
         // Single config point per Section 28 of the architecture doc.
         // Points at the real AWS AURA cloud server. Never hardcode this string elsewhere.
-        buildConfigField("String", "AURA_API_BASE_URL", "\"http://3.231.153.30:4000/\"")
+        buildConfigField("String", "AURA_API_BASE_URL", "\"http://13.201.130.204:4000/\"")
     }
 
     buildTypes {
