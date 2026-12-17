@@ -42,11 +42,13 @@ searchRouter.get(
       songConditions.push(eq(songs.language, query.language));
     }
 
-    const matchedSongs = await db
-      .select()
+    const matchedRows = await db
+      .select({ song: songs, artistName: artists.name })
       .from(songs)
+      .leftJoin(artists, eq(songs.artistId, artists.id))
       .where(and(...songConditions))
       .limit(query.limit);
+    const matchedSongs = matchedRows.map((r) => ({ ...r.song, artistName: r.artistName || null }));
 
     // 2. Search Artists
     const matchedArtists = searchTerm

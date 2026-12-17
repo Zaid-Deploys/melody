@@ -32,7 +32,7 @@ fun SongDto.toDomain(baseUrl: String? = null): Song {
         id = id,
         title = title,
         artistId = artistId,
-        artistName = artistName ?: "Atif Aslam",
+        artistName = artistName ?: "Unknown Artist",
         albumId = albumId,
 
         albumName = null,
