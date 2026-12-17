@@ -425,7 +425,7 @@ private fun ArtistAvatarCard(
             style = MaterialTheme.typography.labelMedium,
             color = if (isSelected) AuraColors.Accent else AuraColors.PrimaryText,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-            maxLines = 2,
+            maxLines = 3,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             overflow = TextOverflow.Ellipsis,
         )
