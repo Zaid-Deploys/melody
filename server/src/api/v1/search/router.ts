@@ -33,7 +33,7 @@ searchRouter.get(
     // 1. Search Songs
     const songConditions = [];
     if (searchTerm) {
-      songConditions.push(ilike(songs.title, pattern));
+      songConditions.push(or(ilike(songs.title, pattern), ilike(artists.name, pattern)));
     }
     if (query.genre) {
       songConditions.push(eq(songs.genre, query.genre));

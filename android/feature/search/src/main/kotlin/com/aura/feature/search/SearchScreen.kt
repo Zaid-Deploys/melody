@@ -449,7 +449,8 @@ private fun ArtistItem(
             color = AuraColors.SurfaceText,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
-            maxLines = 1,
+            maxLines = 2,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
 }
