@@ -32,7 +32,7 @@ class HomeViewModel @Inject constructor(
     fun loadSongs() {
         viewModelScope.launch {
             _uiState.value = HomeUiState.Loading
-            val songsResult = songRepository.getSongs(cursor = null, limit = 50)
+            val songsResult = songRepository.getSongs(cursor = null, limit = 100)
             val artistsResult = searchRepository.getArtists()
 
             songsResult
@@ -78,7 +78,24 @@ class HomeViewModel @Inject constructor(
         val current = _uiState.value
         if (current is HomeUiState.Success) {
             val newSelected = if (current.selectedArtist == artist) null else artist
-            _uiState.value = current.copy(selectedArtist = newSelected)
+            _uiState.value = current.copy(selectedArtist = newSelected, artistSongs = null)
+            if (newSelected != null) {
+                // Fetch this artist's songs from the server: the home page only
+                // holds the newest catalog page, so local filtering misses
+                // artists whose songs fall outside it.
+                viewModelScope.launch {
+                    searchRepository.search(query = newSelected.name)
+                        .onSuccess { result ->
+                            val exact = result.songs.filter {
+                                it.artistName.equals(newSelected.name, ignoreCase = true)
+                            }
+                            val latest = _uiState.value
+                            if (latest is HomeUiState.Success && latest.selectedArtist == newSelected) {
+                                _uiState.value = latest.copy(artistSongs = exact)
+                            }
+                        }
+                }
+            }
         }
     }
 }
@@ -90,6 +107,7 @@ sealed interface HomeUiState {
         val songs: List<Song>,
         val artists: List<Artist> = emptyList(),
         val selectedArtist: Artist? = null,
+        val artistSongs: List<Song>? = null,
         val selectedCategory: String = "All",
         val categories: List<String> = listOf("All", "Music", "Podcasts"),
     ) : HomeUiState

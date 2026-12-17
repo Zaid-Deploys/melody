@@ -94,6 +94,7 @@ fun HomeScreen(
                 songs = state.songs,
                 artists = state.artists,
                 selectedArtist = state.selectedArtist,
+                artistSongs = state.artistSongs,
                 selectedCategory = state.selectedCategory,
                 categories = state.categories,
                 onCategoryClick = viewModel::selectCategory,
@@ -217,6 +218,7 @@ private fun SongCatalog(
     songs: List<Song>,
     artists: List<Artist>,
     selectedArtist: Artist?,
+    artistSongs: List<Song>? = null,
     selectedCategory: String,
     categories: List<String>,
     onCategoryClick: (String) -> Unit,
@@ -225,7 +227,7 @@ private fun SongCatalog(
     onSongClick: (String) -> Unit,
 ) {
     val displayedSongs = if (selectedArtist != null) {
-        songs.filter { it.artistName.equals(selectedArtist.name, ignoreCase = true) }
+        artistSongs ?: songs.filter { it.artistName.equals(selectedArtist.name, ignoreCase = true) }
     } else {
         songs
     }
