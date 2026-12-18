@@ -77,6 +77,13 @@ authRouter.post(
       throw new ApiError(401, 'Invalid email or password', 'INVALID_CREDENTIALS');
     }
 
+    // Rehash with current (lighter) parameters so future logins stay fast
+    // on small instances; old hashes carry heavier cost in the hash itself.
+    if (!user.passwordHash.includes('m=19456')) {
+      const upgraded = await hashPassword(body.password);
+      await db.update(users).set({ passwordHash: upgraded, updatedAt: new Date() }).where(eq(users.id, user.id));
+    }
+
     const tokens = await issueTokens(user.id, user.role);
     sendOk(res, { user: toPublicUser(user), ...tokens });
   }),
