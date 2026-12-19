@@ -1,0 +1,67 @@
+[
+ {
+  "source_id": "ccmixter:40166",
+  "title": "Cyberbad's Weekend Ft. DonnieOzone & AKFRU",
+  "artist": "coruscate",
+  "genre": "hip_hop",
+  "audio_path": "/opt/melody/incoming/8f34596ed307.mp3",
+  "artwork_path": "/opt/melody/incoming/8f34596ed307.jpg",
+  "license": "CC Attribution (3.0)",
+  "source_url": "https://ccmixter.org/files/Coruscate/40166",
+  "attribution": "\"Cyberbad's Weekend Ft. DonnieOzone & AKFRU\" by coruscate is licensed under CC Attribution (3.0) (http://creativecommons.org/licenses/by/3.0/), via ccMixter.",
+  "duration_s": 278,
+  "size_bytes": 8095632
+ },
+ {
+  "source_id": "ccmixter:32007",
+  "title": "Give it up",
+  "artist": "Carosone",
+  "genre": "indian",
+  "audio_path": "/opt/melody/incoming/76ee8b5fa662.mp3",
+  "artwork_path": "/opt/melody/incoming/76ee8b5fa662.jpg",
+  "license": "CC Attribution (3.0)",
+  "source_url": "https://ccmixter.org/files/Carosone/32007",
+  "attribution": "\"Give it up\" by Carosone is licensed under CC Attribution (3.0) (http://creativecommons.org/licenses/by/3.0/), via ccMixter.",
+  "duration_s": 255,
+  "size_bytes": 4082252
+ },
+ {
+  "source_id": "ccmixter:71053",
+  "title": "A Bag Of Motifs",
+  "artist": "Radioontheshelf",
+  "genre": "electronic",
+  "audio_path": "/opt/melody/incoming/8da4b9218262.mp3",
+  "artwork_path": "/opt/melody/incoming/8da4b9218262.jpg",
+  "license": "CC Attribution",
+  "source_url": "https://ccmixter.org/files/Radioontheshelf/71053",
+  "attribution": "\"A Bag Of Motifs\" by Radioontheshelf is licensed under CC Attribution (http://creativecommons.org/licenses/by/2.5/), via ccMixter.",
+  "duration_s": 135,
+  "size_bytes": 5401122
+ },
+ {
+  "source_id": "ccmixter:70924",
+  "title": "Hot Core",
+  "artist": "raja_ffm",
+  "genre": "electronic",
+  "audio_path": "/opt/melody/incoming/ce75c8a40027.mp3",
+  "artwork_path": "/opt/melody/incoming/ce75c8a40027.jpg",
+  "license": "CC Attribution (3.0)",
+  "source_url": "https://ccmixter.org/files/raja_ffm/70924",
+  "attribution": "\"Hot Core\" by raja_ffm is licensed under CC Attribution (3.0) (http://creativecommons.org/licenses/by/3.0/), via ccMixter.",
+  "duration_s": 279,
+  "size_bytes": 11167912
+ },
+ {
+  "source_id": "ccmixter:69137",
+  "title": "SLOW FADE",
+  "artist": "Bocrew",
+  "genre": "soul",
+  "audio_path": "/opt/melody/incoming/c6f9cc4ae255.mp3",
+  "artwork_path": "/opt/melody/incoming/c6f9cc4ae255.jpg",
+  "license": "CC Attribution (3.0)",
+  "source_url": "https://ccmixter.org/files/BOCrew/69137",
+  "attribution": "\"SLOW FADE\" by Bocrew is licensed under CC Attribution (3.0) (http://creativecommons.org/licenses/by/3.0/), via ccMixter.",
+  "duration_s": 247,
+  "size_bytes": 5924407
+ }
+]
